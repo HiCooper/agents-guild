@@ -12,7 +12,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 开工必读
 
-1. `/Users/xuean/Projects/agents/memory/visual-designer/INDEX.md` → `rules.md`
+1. `/Users/xuean/Projects/agents-guild/memory/visual-designer/INDEX.md` → `rules.md`
 2. 任务卡与交互交付（`.team/tasks/<id>/task.md`、`contracts/ui.md`）
 3. 项目知识 `.team/knowledge/INDEX.md`；现有设计系统与 token
 

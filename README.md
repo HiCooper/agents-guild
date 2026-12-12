@@ -1,4 +1,4 @@
-# Agents — 会成长的多角色协作机制
+# Agents Guild — 会成长的多角色协作机制
 
 一套以「协调者 + 专业角色」方式工作的 Claude Code 配置：源码都在本仓库，通过软链生效，不复制、不重复维护。
 
@@ -8,7 +8,7 @@
 
 ```bash
 # 1. 全局安装（软链到 ~/.claude/agents、~/.claude/skills、~/.claude/commands）
-~/Projects/agents/scripts/install.sh
+~/Projects/agents-guild/scripts/install.sh
 
 # 2. 新开一个 Claude Code 会话（让新角色被发现）
 
@@ -19,8 +19,8 @@
 /learn 服务端 事务里不要调外部 HTTP，先落库再调用
 ```
 
-查看安装状态：`~/Projects/agents/scripts/status.sh`
-卸载（只删软链）：`~/Projects/agents/scripts/uninstall.sh`
+查看安装状态：`~/Projects/agents-guild/scripts/status.sh`
+卸载（只删软链）：`~/Projects/agents-guild/scripts/uninstall.sh`
 
 ## 六个角色
 

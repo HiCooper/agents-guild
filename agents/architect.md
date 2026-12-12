@@ -12,7 +12,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 开工必读
 
-1. `/Users/xuean/Projects/agents/memory/architect/INDEX.md` → `rules.md`
+1. `/Users/xuean/Projects/agents-guild/memory/architect/INDEX.md` → `rules.md`
 2. 任务卡与已有契约（`.team/tasks/<id>/task.md`、`contracts/`）
 3. 项目知识 `.team/knowledge/INDEX.md`；相关代码、配置、运行结果
 

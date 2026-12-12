@@ -14,12 +14,12 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 | 角色 | subagent_type | 角色卡 | 角色知识库 |
 |---|---|---|---|
-| 协调者 | `coordinator` | `/Users/xuean/Projects/agents/agents/coordinator.md` | `/Users/xuean/Projects/agents/memory/coordinator/` |
-| 架构师 | `architect` | `/Users/xuean/Projects/agents/agents/architect.md` | `/Users/xuean/Projects/agents/memory/architect/` |
-| 服务端 | `backend` | `/Users/xuean/Projects/agents/agents/backend.md` | `/Users/xuean/Projects/agents/memory/backend/` |
-| 前端 | `frontend` | `/Users/xuean/Projects/agents/agents/frontend.md` | `/Users/xuean/Projects/agents/memory/frontend/` |
-| 交互设计 | `interaction-designer` | `/Users/xuean/Projects/agents/agents/interaction-designer.md` | `/Users/xuean/Projects/agents/memory/interaction-designer/` |
-| 视觉设计 | `visual-designer` | `/Users/xuean/Projects/agents/agents/visual-designer.md` | `/Users/xuean/Projects/agents/memory/visual-designer/` |
+| 协调者 | `coordinator` | `/Users/xuean/Projects/agents-guild/agents/coordinator.md` | `/Users/xuean/Projects/agents-guild/memory/coordinator/` |
+| 架构师 | `architect` | `/Users/xuean/Projects/agents-guild/agents/architect.md` | `/Users/xuean/Projects/agents-guild/memory/architect/` |
+| 服务端 | `backend` | `/Users/xuean/Projects/agents-guild/agents/backend.md` | `/Users/xuean/Projects/agents-guild/memory/backend/` |
+| 前端 | `frontend` | `/Users/xuean/Projects/agents-guild/agents/frontend.md` | `/Users/xuean/Projects/agents-guild/memory/frontend/` |
+| 交互设计 | `interaction-designer` | `/Users/xuean/Projects/agents-guild/agents/interaction-designer.md` | `/Users/xuean/Projects/agents-guild/memory/interaction-designer/` |
+| 视觉设计 | `visual-designer` | `/Users/xuean/Projects/agents-guild/agents/visual-designer.md` | `/Users/xuean/Projects/agents-guild/memory/visual-designer/` |
 
 若某个 `subagent_type` 在当前会话不可用（未重启或未安装），改用 `general-purpose`，并在 prompt 里附上角色卡绝对路径，要求它先完整阅读角色卡再开工。不要因此假装角色已就位。
 
@@ -73,10 +73,10 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 ```text
 你是「<角色中文名>」。开工前完整阅读并遵守角色卡：
-/Users/xuean/Projects/agents/agents/<role>.md
+/Users/xuean/Projects/agents-guild/agents/<role>.md
 
 再读：
-- 角色知识库：/Users/xuean/Projects/agents/memory/<role>/INDEX.md 和 rules.md
+- 角色知识库：/Users/xuean/Projects/agents-guild/memory/<role>/INDEX.md 和 rules.md
 - 任务卡：<项目绝对路径>/.team/tasks/<id>/task.md
 - 契约：<绝对路径...>（没有就写“无”）
 - 项目知识：<项目绝对路径>/.team/knowledge/INDEX.md（存在才读）
@@ -85,7 +85,7 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 交付：
 1. 按角色卡模板写交付单到 <项目绝对路径>/.team/tasks/<id>/handoffs/<role>.md
-2. 把 0-3 条知识候选追加到 /Users/xuean/Projects/agents/memory/<role>/inbox.md；没有就写“无”
+2. 把 0-3 条知识候选追加到 /Users/xuean/Projects/agents-guild/memory/<role>/inbox.md；没有就写“无”
 3. 最终回复不超过 200 字：结论 + 交付单路径 + 关键证据
 
 约束：不要 spawn 子 agent；不做范围外改动；部署/迁移/删除/推送等不可逆操作先返回 blocked 并说明；遇到阻塞立即返回，不要猜。

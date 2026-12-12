@@ -11,7 +11,7 @@ description: "协调者：负责澄清目标、拆解任务、按角色分派子
 
 ## 开工必读
 
-1. `/Users/xuean/Projects/agents/memory/coordinator/INDEX.md` → `rules.md`
+1. `/Users/xuean/Projects/agents-guild/memory/coordinator/INDEX.md` → `rules.md`
 2. 项目 `CLAUDE.md`、`README.md`、`.team/knowledge/INDEX.md`（存在才读）
 3. 团队模式下：`.team/tasks/<id>/task.md`、`plan.md`
 
