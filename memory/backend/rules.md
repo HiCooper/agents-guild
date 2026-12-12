@@ -47,3 +47,43 @@
 - 规则: 先有基线数据（耗时/QPS/慢查询），优化后对比；没有测量不做「优化」
 - 反例: 凭感觉加缓存，引入一致性问题却没有收益
 - 验证: 前后指标对比记录在交付单
+
+### R-007 格式化器输出必须幂等
+- 状态: active
+- 来源: task:20261212-json-sql-format · 2026-12-12
+- 触发: 设计/实现任何文本格式化器（JSON、SQL、代码）
+- 规则: 输出空白只由 token 序列决定；源空白最多保留必要的邻接位（如 `(` 前是否有空格），并保证该位能从输出再次读回
+- 反例: 按「前一个 token 是否关键字」决定空格，`LEFT(name, 3)` 首轮变成 `LEFT (name, 3)`，二轮又变
+- 验证: `format(format(x)) == format(x)` 覆盖多组样本（字符串、注释、括号、连续 AND）
+
+### R-008 歧义空格用源邻接位，不用 token 类型
+- 状态: active
+- 来源: task:20261212-json-sql-format · 2026-12-12
+- 触发: 两个 token 之间是否加空格依赖上下文
+- 规则: 记录源文本中该位置是否有空白，只用这一位决定；不要用 token 类型或关键字表推断
+- 反例: 函数名恰好是关键字（`LEFT(name, 3)`）被误判为子句关键字而加空格
+- 验证: `count(*)`、`LEFT(name, 3)`、`INSERT INTO t (a, b)`、`IN (1, 2)` 用例
+
+### R-009 严格 JSON 入口拒绝所有非有限数
+- 状态: active
+- 来源: task:20261212-json-overflow · 2026-12-12
+- 触发: 解析/格式化 JSON，且输出必须是合法 JSON
+- 规则: 同时设置 `parse_constant`（拦截 `NaN`/`Infinity`/`-Infinity` 字面量）与 `parse_float`（`float(value)` 后 `math.isfinite` 校验数值溢出）；任何非有限数抛 `ValueError`，命令层不改 buffer
+- 反例: 只设 `parse_constant`；`1e999` 被解析为 inf，`json.dumps` 输出非法的 `Infinity`
+- 验证: `1e999`/`-1e999`/嵌套拒绝；`1e308` 正常；命令层 buffer 不变；53 tests
+
+### R-010 多态命令用钩子复用编辑逻辑
+- 状态: active
+- 来源: task:20261212-format-document · 2026-12-12
+- 触发: 多个命令共享选区/替换/错误处理，只有 transform 不同
+- 规则: 在基类抽 `_get_transform()` 钩子，子类只决定 transform；不要在子类复制 `_execute`
+- 反例: 每个命令各写一份 selection/replace/error 逻辑，行为逐渐漂移
+- 验证: `format_document` 复用 `_FormatBase`；64 tests + 真机 ST 分派通过
+
+### R-011 显式语法优先，内容检测只做兜底
+- 状态: active
+- 来源: task:20261212-temp-buffer-detect · 2026-12-12
+- 触发: 编辑器/解析器需要判断输入类型（JSON / SQL / 其他）
+- 规则: 先看显式标记（scope、syntax、文件头、用户选择）；没有显式信息时，才对实际要处理的文本做内容检测；检测失败给出明确消息且不改数据
+- 反例: 只看扩展名，新建临时标签直接 no-op；或反过来让内容检测覆盖用户显式设置的语法
+- 验证: Plain Text 下 JSON/SQL 识别；显式 JSON + SQL 内容仍走 JSON；75 tests + 真机临时标签
