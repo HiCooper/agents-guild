@@ -97,6 +97,7 @@ cs agent list --project <id> --json
       "impact": "high",
       "reversibility": "costly",
       "risk_class": "R2",
+      "class": "architecture",
       "cost_of_delay": "high",
       "delay_impact": "阻塞后端实现",
       "deadline": "2026-12-13T17:00:00+08:00",
@@ -133,6 +134,7 @@ cs agent list --project <id> --json
 - `summary` 非空；`status` 用 `running` / `blocked` / `waiting` / `done`。
 - `agents` 在 `cs report` 中可选：最多 20 条；`role` 非空；`status` ∈ `running|idle|blocked`；`task` 可选。字段存在 → 整体替换；缺省 → 保留；`[]` → 清空。日常 agents 维护优先用 `cs checkpoint --agent` / `cs agent start|finish`，避免手写。
 - `decisions` 0–3 张；ID 形如 `D-...`，同一决策复用同一 ID。
+- `class` 可选，缺省 `general`；允许 `general|local_code|tests_docs|dep_patch|dev_config|architecture|schema|external|production`。用于后续渐进授权，V1.1 不自动执行。
 - `options` ≥ 2 且 id 唯一；`recommendation.option_id` 与 `default_action.option_id` 必须指向合法 option。
 - `recommendation.rationale` 非空；`confidence` 为 0–100 的整数，按证据给，不要一律 100。
 - `evidence` 非空；每项含 `type` / `ref` / `summary` / `verified`。没验证过的写 `verified: false`，不要伪造。
@@ -165,9 +167,16 @@ cs report --project <id> --file .team/portfolio-report.json --json
 
 # 阻塞后继续前，取人工结果
 cs decisions --project <id> --status decided --json
+
+# 决策落实后回填结果（有可验证证据才写；task/PR/commit 可选）
+cs outcome D-proj-x-20261213-001 --status success \
+  --evidence "tests 42 passed; smoke run OK" --correct yes \
+  --task T-123 --pr https://github.com/org/repo/pull/45 \
+  --commit abc1234 --json
 ```
 
-- `cs checkpoint --json` 返回 `{"ok":true,"project":{...}}`；`cs report --dry-run` 返回 `{"ok":true,"would_accept":[...]}`；写入返回 `{"ok":true,"accepted":[...],"updated":[...]}`。
+- `cs outcome` 只对 `decided` 卡有效，`--evidence` 必填；`--status` 为 `success|failure|partial|reverted`，`--correct` 为 `yes|no|unknown`（缺省 unknown）。`--task/--pr/--commit/--link` 写入 `outcome.artifacts`，供 backlog/历史回链。重复记录覆盖最新结果；`unknown` 不计入准确率。没有可验证证据就不写，不能把“已完成”当 success。
+- `cs checkpoint --json` 返回 `{"ok":true,"project":{...}}`；`cs report --dry-run` 返回 `{"ok":true,"would_accept":[...]}`；写入返回 `{"ok":true,"accepted":[...],"updated":[...]}`；`cs outcome` 返回 `{"ok":true,"decision_id":...,"outcome":{...}}`。
 - 决策未回（`decisions[]` 为空/仍 open）：继续独立任务，或把项目状态明确标为 `blocked`。**不伪造结果、不自行选 option、不猜用户意图。**
 - 不要对同一批反复调用 `cs report`；只在 checkpoint 上报。
 

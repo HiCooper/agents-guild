@@ -34,6 +34,8 @@
 - 2026-12-12 cockpit project data：晋升 R-018、P-009；inbox 清空
 - 2026-12-13 M1 reminders：R-016 扩展 meta、晋升 P-010、C-009；inbox 清空
 - 2026-12-13 M2 agent reporting：晋升 R-019/R-020、C-010；inbox 清空
+- 2026-12-13 V1.1 decision quality：晋升 R-021/R-022、C-011；inbox 清空
+- 2026-12-13 M3 real project：晋升 R-023/R-024、C-012；inbox 清空
 
 ## 维护约定
 

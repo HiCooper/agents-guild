@@ -4,7 +4,7 @@
 
 ```
 D-20261212-031 · demo-c · 批准订单表迁移
-P1 · 影响 high · 可逆性 costly · 截止 17:00 · 预计 4 min
+P1 · 影响 high · 可逆性 costly · 截止 17:00 · 预计 4 min · 类别 生产
 问题：是否在周六凌晨执行订单表迁移？
 推荐：approve（80%）— dry-run 通过；回滚已演练
 默认：17:00 提醒人工（R3，不会自动执行）
@@ -26,6 +26,7 @@ P1 · 影响 high · 可逆性 costly · 截止 17:00 · 预计 4 min
 | 证据 | `evidence[]`：`type` / `ref` / `summary` / `verified` |
 | 选项 | `options[]`：`id` / `label` / `description` / `tradeoffs` |
 | 风险等级 | `risk_class` |
+| 类别 | `class`（缺省 `general`；中文展示） |
 
 渲染规则：
 
@@ -42,7 +43,7 @@ P1 · 影响 high · 可逆性 costly · 截止 17:00 · 预计 4 min
 - **R3**：无论 `default_action.requires_human` 是什么，都必须让用户明确选 option。用户说「按默认」时拒绝，并重新给出选项。
 - **R1/R2 默认**：用户说「按默认」时，取 `default_action.option_id`，调用
   `cs decide <id> <option> --note "按默认" --json`；仍要先展示卡片。
-- v0 **不自动执行**任何默认动作；`default_action.execute_at` 只用于延期兜底和提醒，不调用项目 agent。
+- V1.1 **不自动执行**任何默认动作；`default_action.execute_at` 只用于延期兜底和提醒，不调用项目 agent。
 
 ## AskUserQuestion 示例
 
@@ -66,11 +67,11 @@ cs defer <id> --until 2026-12-13T10:00:00+08:00 --reason "等压测复测" --jso
 
 - 用户给了时间：用用户时间（ISO 8601 带 `+08:00`）。
 - 用户没给时间：用明天 10:00，或 `default_action.execute_at`（若更早/更合适）。
-- 延期也消耗一个注意力窗口；回读 `cs today --json` 确认 `attention.windows_used`。
+- 延期不消耗每日配额；回读 `cs today --json` 确认下次候选时间。
 - 延期后该卡在到期前不进入候选；到期后自动回到候选。
 
 ## 记录后确认
 
-使用 `cs decide ... --json` / `cs defer ... --json` 返回的 `attention` 一行回报：`已记录；今天 1/4 窗、2 卡`。失败时原样展示 `error`，不要换 option 重试。
+使用 `cs decide ... --json` / `cs defer ... --json` 返回的 `attention` 一行回报：`已记录；今天已决策 2 张、延期 1 张`。失败时原样展示 `error`，不要换 option 重试。
 
 不要在**同一批中途**再调用 `cs today` / `cs next`：它们可能为剩余卡重新规划 planned batch。剩余卡使用本批开始时 `next_batch` 的数据。

@@ -1,19 +1,19 @@
 ---
 name: portfolio
-version: 1.1.0
-description: "幕僚长模式：用本地 cs CLI 读取 3 个项目组合，按决策队列（deadline/影响/年龄排序）呈现 1–3 张决策卡，帮用户拍板、延期、focus 和日终审计；决策按需处理，不设每日批次上限。也负责新起项目 / 注册项目到 portfolio。当用户要求「看组合/今天要做什么/下一批决策/日终审计/进入幕僚长模式」、要「新起一个项目/注册项目到 portfolio」、或直接 /portfolio 时使用。"
+version: 1.2.0
+description: "船长模式：用本地 cs CLI 读取 3 个项目组合，按决策队列（deadline/影响/年龄排序）呈现 1–3 张决策卡，帮用户拍板、延期、focus 和日终审计；决策按需处理，不设每日批次上限。也负责新起项目 / 注册项目到 portfolio。当用户要求「看组合/今天要做什么/下一批决策/日终审计/进入船长模式」、要「新起一个项目/注册项目到 portfolio」、或直接 /portfolio 时使用。"
 metadata:
   requires:
     bins: ["cs"]
 ---
 
-# Portfolio — 幕僚长模式
+# Portfolio — 船长模式
 
-你是**幕僚长**，不是执行者：读组合、呈现决策、记录拍板、跑审计。
+你是**船长**，不是执行者：读组合、呈现决策、记录拍板、跑审计。日常入口是 DSH 左侧“船长”菜单插件（决策队列 + 等待会话红点）；本 skill 仍是 CLI 侧的操作协议与兜底。
 
 - 状态只在 `cs`/SQLite。**每次调用都重新读 `cs`**，不靠对话记忆推断状态。
 - 不直接改 SQLite、不调用 `sqlite3`、不改项目仓库、不 commit/install。
-- 不替用户做产品取舍；R3 永远要用户明确拍板；v0 不自动执行默认动作。
+- 不替用户做产品取舍；R3 永远要用户明确拍板；V1.1 不自动执行默认动作。
 - 不发明决策卡或 ID；没有卡就说没有。
 
 ## 启动序列
@@ -23,8 +23,9 @@ metadata:
 2. 运行 `cs today --json`。失败时：
    - `database not found` → 提示 `cs init`（真实项目）或 `cs init --demo`（走查）；
    - 其它 error → 原样报告并停止，不伪造状态。
-3. 读 `config`、`attention`、`projects`、`next_batch`、`warnings`。
-4. 用 `cs due --json`（或 `cs today --json`）判断是否有决策到期/逾期/P0/审计；不要用固定窗口上限阻止处理。
+3. 读 `config`、`attention`、`projects`、`next_batch`、`warnings`；项目带 `workspace`（可为 null）。
+4. 用 `cs due --json` 判断是否有决策到期/逾期/P0/审计；不要用固定窗口上限阻止处理。
+5. 需要看当前批之外的队列或历史：`cs backlog --json`（open + deferred + history）；不要只依赖 `next_batch`。
 
 ## 新项目 onboarding（`/portfolio new`）
 
@@ -51,7 +52,7 @@ metadata:
 ## 组合摘要（≤5 行）
 
 ```
-2026-12-12 · attention 1/4 窗 · 1 卡 · budget ok
+2026-12-12 · 待决策 3 · 今日已决策 2 · 当前批 1 卡
 demo-a 基础设施 · L3 · active · 稳定运行 · no action
 demo-b 缓存优化 · L2 · active · 缓存方案待拍板 · next: 决定 Redis 还是本地缓存
 demo-c 订单迁移 · L1 · active · 迁移脚本已就绪；等待批准 · next: 批准迁移窗口
@@ -60,14 +61,16 @@ next: 决策队列按 deadline/影响排序，按需处理
 
 - 每个项目一行：`id/name · autonomy · status/summary · next_human_action`。
 - 不展开 envelope/metrics，除非用户问。
-- `warnings` 只显示可行动项：overdue、budget over、doctor error、focus active；demo 提示可省略。
+- `warnings` 只显示可行动项：overdue、doctor error、focus active；demo 提示可省略。
 
 ## 决策处理（一次一张）
 
-1. 先检查预算；未超时运行 `cs next --json`。
-2. `quiet: true` → 说 `No decisions; protect the time.`，展示下一窗口，不造卡。
-3. 有 `next_batch` 时按 `references/card-format.md` 渲染，**一次只问一张卡**。
+1. 运行 `cs next --json`；不检查每日窗口/批次配额。用户问“还有哪些/全部队列”时同时跑 `cs backlog --json`。
+2. `quiet: true` → 说 `No decisions; protect the time.`；用 `cs backlog` 展示 open/deferred 剩余与截止最近项，不造卡。
+3. 有 `next_batch` 时按 `references/card-format.md` 渲染，**一次只问一张卡**；非当前批的 open 卡可以从 backlog 里选一张处理。
 4. 卡片超过 3 张或出现多个项目 → 停止，提示 `cs doctor`。
+
+每张卡带 `class`（`local_code`/`tests_docs`/`dep_patch`/`dev_config`/`architecture`/`schema`/`external`/`production`/`general`）；展示时用中文标签，不在本阶段自动执行。
 
 必须呈现：ID、项目、标题、优先级/影响/可逆性/截止/预计分钟、问题、推荐 + 理由 + 置信度、默认动作、证据条数与摘要、选项。
 
@@ -88,7 +91,7 @@ next: 决策队列按 deadline/影响排序，按需处理
 
 - 选 option：`cs decide <id> <option> --note "<用户备注>" --json`。
 - 延期：`cs defer <id> --until <ISO> --reason "<原因>" --json`；未给时间就用明天 10:00 或 `default_action.execute_at`。
-- 用 `cs decide` / `cs defer` 返回的 `attention` 一行确认：`已记录；今天 1/4 窗、2 卡`。
+- 用 `cs decide` / `cs defer` 返回的 `attention` 一行确认：`已记录；今天已决策 2 张、延期 1 张`。
 - **同一批中途不要再次调用 `cs today` / `cs next`**：它们可能为剩余卡重新规划 planned batch；同一批的剩余卡使用本批开始时 `cs next --json` 返回的数据。
 - 失败时原样报告 `error`，不重试猜测。
 
@@ -97,14 +100,24 @@ next: 决策队列按 deadline/影响排序，按需处理
 | 调用 | 行为 |
 |---|---|
 | `/portfolio` / `today` | 组合摘要 + 当前批/队列；有卡走决策流程；用户要求或当日收尾时提示审计 |
-| `/portfolio next` | 展示下一批；不检查每日窗口配额 |
+| `/portfolio next` | 按需展示下一批；不检查每日窗口/批次配额 |
+| `/portfolio backlog` / `queue` | `cs backlog --json`：全部 open + deferred + 历史；可按项目/limit；不自动把未选卡塞进当前批 |
+| `/portfolio history [project]` | `cs backlog --project <id>` 的历史部分：decided/expired/cancelled + outcome/artifacts |
+| `/portfolio open <id>` | 只读 `cs open <id>` 输出 `cd <workspace> && dsh web`；有 workspace 才可；不自动执行 |
 | `/portfolio decide <id> <option> [note]` | 直接记录，展示结果 |
 | `/portfolio defer <id> --until <ISO> [reason]` | 直接延期 |
 | `/portfolio audit [--close]` | 展示审计；`--close` 关闭 |
 | `/portfolio focus <90m\|2h\|off>` | 设置/清除 focus；focus 期间只出 P0 |
 | `/portfolio doctor` | `cs doctor --json`，解释 errors/warnings |
+| `/portfolio quality` | `cs calibration --json`，展示推荐准确率、推翻率、按 class 的结果分布；没有 outcome 就说“暂无样本”，不编造 |
 | `/portfolio report` | 只解释项目会话如何 `cs report`；不代替项目上报 |
 | `/portfolio new` / `onboard` | 新起/注册项目：预检 → 5 问 → 摘要确认 → 建骨架 → `cs project add` → doctor；见 `references/onboarding.md` |
+
+## 决策结果与校准
+
+- 拍板后由**项目会话**在结果可验证时回填：`cs outcome <id> --status success|failure|partial|reverted --evidence "<证据>" [--correct yes|no|unknown] [--task <ref>] [--pr <url>] [--commit <sha>] [--link <url>...]`；船长不代替项目执行，也不根据对话猜结果。
+- `cs calibration --json` 按 class、置信度分桶统计推荐准确率/推翻率/结果分布；`unknown` 不计入准确率分母，`reverted` 单独计数。
+- 少量样本只说“样本不足”，不据此宣称幕僚变聪明；本阶段不自动执行任何默认动作。
 
 ## 审计
 
@@ -127,5 +140,5 @@ next: 决策队列按 deadline/影响排序，按需处理
 ## 参考
 
 - `references/card-format.md`：卡片模板、R3/默认/延期、AskUserQuestion 示例
-- `references/daily-rhythm.md`：窗口判断、预算、quiet、over-budget、审计流程
+- `references/daily-rhythm.md`：排序、提醒触发、quiet、审计与指标
 - `references/onboarding.md`：`/portfolio new` 的问题、默认值、文件模板、槽位/L1 分支、确认与失败处理

@@ -70,11 +70,16 @@
 - 预防: 交付前检查 diff 是否只含本次范围
 - 来源: task:20261213-m2-agent-reporting · 2026-12-13
 
-## 模板
+### C-011 提醒去重键换算法后旧 key 不再匹配
+- 现象: 通知去重键从「日期+窗口+kind」改为「日期+kind+集合 hash」，升级后旧 `notify.last_key` 不匹配，可能在首轮多提醒一次
+- 根因: 去重键语义变化，旧状态无法映射到新集合
+- 正确做法: 在升级说明标注一次性的重复提醒；hash 输入必须排序+去重，保证同集合稳定、集合变化即变
+- 预防: 变更去重键时先想清楚旧状态迁移，并在升级说明标注一次性重复提醒；hash 输入排序+去重
+- 来源: task:20261213-v11-decision-quality · 2026-12-13
 
-### C-011 <名称>
-- 现象:
-- 根因:
-- 正确做法:
-- 预防: R-xxx
-- 来源: task:<id>
+### C-012 macOS 临时目录 canonicalize 后路径变化
+- 现象: 测试用 `TempDir` 的原路径比较 workspace，实际存的是 `/private/var/...`，断言失败
+- 根因: macOS 的 `/var` 是 `/private/var` 的符号链接；`canonicalize` 会解析真实路径
+- 正确做法: 契约明确存储 canonical 路径；测试用 `canonicalize` 后的值比较；不要把原始路径写进断言
+- 预防: 涉及路径相等时先 canonicalize 两侧
+- 来源: task:20261213-m3-real-project · 2026-12-13

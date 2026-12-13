@@ -129,7 +129,7 @@ cs doctor --json   # 有 errors 时退出码 2；仍要保留并展示输出
 - 任务完成：`cs checkpoint --project <id> --status done --summary "<结果>" --clear-agents`
 - 取人工结果：`cs decisions --project <id> --status decided --json`
 - 决策未回：继续独立任务或明确 blocked，不伪造
-- R3 永远人工；v0 不自动执行默认动作
+- R3 永远人工；V1.1 不自动执行默认动作
 - 当前 autonomy：L1（<YYYY-MM-DD>）
 
 ## Envelope
@@ -214,7 +214,8 @@ cs doctor --json   # 有 errors 时退出码 2；仍要保留并展示输出
 
 - id 已存在 → 停止；这不是 onboarding，改用 `cs project update <id>`，不要覆盖。
 - 目录不存在 → `mkdir -p`，空目录可 `git init -b main`（仅本地）。
-- 目录已存在且非空 → 先 `ls -la` 展示，问用户是否继续。
+- 目录已存在且非空 → 先 `ls -la` 展示，问用户是否继续；已有 repo 直接作为 workspace，不重新 git init。
+- 已有 repo 写 `project.json` / `CLAUDE.md` 前要单独确认；已有文件不覆盖；至少用 `--workspace <DIR>` 注册。
 - 任一目标文件已存在（`project.json` / `CLAUDE.md` / `.team/portfolio.json` / `.team/knowledge/INDEX.md`）→ 停止并询问；**绝不覆盖**。
 
 ```bash
@@ -238,9 +239,11 @@ done
 ```bash
 cs project add --id <id> --name <name> --goal <goal> \
   --phase new --autonomy <L1|L2|...> \
+  --workspace "$DIR" \
   --file "$DIR/project.json" --json
 ```
 
+- `--workspace` 必须是绝对路径、存在且是目录；CLI 会存 canonicalize 后的真实路径。已有 repo 直接用它，不创建/不 git init。
 - status 来自 `project.json`；queued 项目也能成功注册。
 - 失败（名额 / L1 / 参数 / id 重复）→ 原样报告 `error`，建议 queued、改 autonomy 或先 pause/resume；**不强行改数据、不重试掩盖**。
 
@@ -251,10 +254,10 @@ cs doctor --json
 ```
 
 - 展示 errors / warnings；有 error 时如实报告，不声称通过。
-- 输出：project ID、autonomy、status、目录，以及下一步：
+- 输出：project ID、autonomy、status、workspace，以及下一步：
 
 ```bash
-cd <dir>
+cd <workspace>
 /team-mode <第一条任务>
 ```
 
@@ -316,7 +319,8 @@ export PORTFOLIO_DB="$TMP_DIR/portfolio.db"
 cs init
 # 按第 3 节写入 $TMP_DIR/proj/project.json、CLAUDE.md、.team/portfolio.json、.team/knowledge/INDEX.md
 cs project add --id proj --name proj --goal "走查项目" \
-  --phase new --autonomy L1 --file "$TMP_DIR/proj/project.json" --json
+  --phase new --autonomy L1 --workspace "$TMP_DIR/proj" \
+  --file "$TMP_DIR/proj/project.json" --json
 cs project list --json
 cs doctor --json   # 有 errors 时退出码 2
 unset PORTFOLIO_DB

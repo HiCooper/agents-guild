@@ -159,3 +159,35 @@
 - 规则: 区分状态报告（checkpoint/report 更新 `reported_at`）与活动日志（只改 agents/updated_at）；否则 >24h 过期检查会被活动掩盖
 - 反例: agent start 刷新 reported_at，项目状态实际已陈旧
 - 验证: agent start/finish 后 reported_at 不变；91 tests
+
+### R-021 迁移必须在 `open` 也执行，不能只放在 `init`
+- 状态: active
+- 来源: task:20261213-v11-decision-quality · 2026-12-13
+- 触发: 给已有 SQLite 库新增列/表，命令入口既有 `init` 也有 `open`
+- 规则: 所有读命令都会走 `open`，因此 `open` 必须应用待迁移脚本；用 `meta.schema_version` 守护、在事务内执行 `ALTER TABLE`，并测试旧库任意命令升级与二次幂等
+- 反例: 只在 `init` 跑 002，旧库执行 `today`/`report` 时读不到新列
+- 验证: 001 建库后跑任意命令自动 1→2；`class`/`outcome_json` 存在；重复执行无错；110 tests
+
+### R-022 校准比例的分母与 unknown 语义要显式定义
+- 状态: active
+- 来源: task:20261213-v11-decision-quality · 2026-12-13
+- 触发: 统计准确率、推翻率、命中率等比例指标
+- 规则: 分母为 0 输出 `null` 而不是 0；`unknown` 只统计「已记录 outcome 且推荐正确性缺失」，不要把无 outcome 混进去；准确率/推翻率/返工率都用各自明确分母；固定桶即使为空也输出，前端无需猜字段
+- 反例: 无样本显示 0% 准确率；空桶缺失导致前端显示假数据
+- 验证: `calibration --json` 无 outcome 时 accuracy=null；1 正确 + 1 错误 + 1 unknown 时 accuracy=0.5；空桶 accuracy=null；110 tests
+
+### R-023 多版本迁移器每步提交后重读版本
+- 状态: active
+- 来源: task:20261213-m3-real-project · 2026-12-13
+- 触发: 迁移脚本从 001 增加到 002、003…，入口有 init/open
+- 规则: 循环找第一个 `schema_version < target` 的迁移，单独事务执行并提交，然后重读版本继续；001 含 `PRAGMA journal_mode=WAL`，不要和 ALTER 塞进同一事务；天然幂等
+- 反例: 只写 `if version < 2 { 002 }`，加 003 时旧库升不到 3；多个 ALTER 放同一事务遇 WAL 行为差异
+- 验证: v1→v3、v2→v3、新建 001→003；重复执行 no-op；110 tests
+
+### R-024 启动长驻子进程要断开 stdio 才能立即返回
+- 状态: active
+- 来源: task:20261213-m3-real-project · 2026-12-13
+- 触发: CLI `--exec` 启动 `dsh web` 等长驻进程
+- 规则: spawn 时把 stdin/stdout/stderr 设为 `Stdio::null()`，只返回 pid；否则父进程管道被占用，命令看起来卡住或等待子进程退出
+- 反例: `dsh web` 一直运行，`cs open --exec` 不返回
+- 验证: stub 子进程 sleep 2s，CLI <1s 返回并拿到 pid；110 tests

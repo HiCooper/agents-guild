@@ -1,6 +1,6 @@
 ---
 name: team-mode
-version: 1.0.0
+version: 1.1.0
 description: "进入多角色协作的协调模式：主会话担任协调者，按任务需要分派架构师/服务端/前端/交互设计/视觉设计子 agent，并用任务卡、契约、交付单、证据验收、复盘和知识沉淀推进。当用户要求「进入协调模式/团队模式」「多 agent 协作」「按角色分工」「拉几个人一起做」「分派给服务端/前端/设计」或一个明显需要多角色协作的开发任务开始时使用。"
 ---
 
@@ -171,7 +171,22 @@ cs agent list --project <id> --json
 3. 阻塞后继续前取人工结果：`cs decisions --project <id> --status decided --json`。仍未 decided → 继续独立任务或把项目明确标为 `blocked`；**不伪造结果、不自行选 option**。
 4. 失败处理：`.team/portfolio.json` 缺失 → 跳过；`cs` 缺失/DB 未初始化/校验失败 → 原样报告 error，修正模板后重试，不绕过校验；项目可继续本地工作。
 
-细节（完整模板、R3/evidence/confidence/execute_at、P0–P1 deadline、失败处理）见 `references/portfolio-report.md`。
+### 8.4 决策结果回填：`cs outcome`
+
+验收后，如果任务真正落实了某张已拍板决策，协调者用可验证证据回填：
+
+```bash
+cs outcome <decision-id> --status success|failure|partial|reverted \
+  --evidence "<测试/命令/截图证据>" --correct yes|no|unknown \
+  --task <task-ref> --pr <url> --commit <sha> --json
+```
+
+- 只对 `decided` 卡有效；证据必填；没有证据不写，不把“已完成”当 success。
+- `--task/--pr/--commit/--link` 写进 outcome.artifacts，供 backlog/历史回链；可缺省。
+- `unknown` 不计入准确率；重复记录覆盖最新结果；`auto_applied` 在 V1.1 恒为 false。
+- 结果用于 `cs calibration` 的类别/置信度校准，不改变人工拍板权。
+
+细节（完整模板、class、R3/evidence/confidence/execute_at、P0–P1 deadline、失败处理）见 `references/portfolio-report.md`。
 
 **人不需要执行任何命令**：不要求用户运行 `cs checkpoint` / `cs report` / `cs agent`，不要求手写 JSON；用户只拍板。
 

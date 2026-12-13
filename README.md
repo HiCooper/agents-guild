@@ -27,7 +27,7 @@
 | Skill | 用途 |
 |---|---|
 | `team-mode` | 进入协调模式，按任务分派角色、冻结契约、验收与复盘 |
-| `portfolio` | 幕僚长模式：通过 `cs` CLI 读组合、呈现决策卡、记录拍板与日终审计；`/portfolio new` 新起或注册项目到 portfolio |
+| `portfolio` | 船长模式：通过 `cs` CLI 读组合、呈现决策卡、记录拍板与日终审计；`/portfolio new` 新起或注册项目到 portfolio；日常入口是 DSH 左侧“船长”菜单插件（决策队列 + 等待会话红点） |
 
 ## 六个角色
 
