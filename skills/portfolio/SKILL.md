@@ -1,7 +1,7 @@
 ---
 name: portfolio
 version: 1.1.0
-description: "幕僚长模式：用本地 cs CLI 读取 3 个项目组合，按每日 5 个 touchpoint（4 决策窗 + 1 审计）呈现 1–3 张决策卡，帮用户拍板、延期、focus 和日终审计；也负责新起项目 / 注册项目到 portfolio。当用户要求「看组合/今天要做什么/下一批决策/日终审计/进入幕僚长模式」、要「新起一个项目/注册项目到 portfolio」、或直接 /portfolio 时使用。"
+description: "幕僚长模式：用本地 cs CLI 读取 3 个项目组合，按决策队列（deadline/影响/年龄排序）呈现 1–3 张决策卡，帮用户拍板、延期、focus 和日终审计；决策按需处理，不设每日批次上限。也负责新起项目 / 注册项目到 portfolio。当用户要求「看组合/今天要做什么/下一批决策/日终审计/进入幕僚长模式」、要「新起一个项目/注册项目到 portfolio」、或直接 /portfolio 时使用。"
 metadata:
   requires:
     bins: ["cs"]
@@ -24,7 +24,7 @@ metadata:
    - `database not found` → 提示 `cs init`（真实项目）或 `cs init --demo`（走查）；
    - 其它 error → 原样报告并停止，不伪造状态。
 3. 读 `config`、`attention`、`projects`、`next_batch`、`warnings`。
-4. 用 `date '+%H:%M'` 对照 `config.window_times` 判断当前 touchpoint。
+4. 用 `cs due --json`（或 `cs today --json`）判断是否有决策到期/逾期/P0/审计；不要用固定窗口上限阻止处理。
 
 ## 新项目 onboarding（`/portfolio new`）
 
@@ -39,21 +39,14 @@ metadata:
 
 细节（问题清单、模板、槽位分支、失败处理）见 `references/onboarding.md`。
 
-## 每日 5 个 touchpoint
+## 决策节奏（自适应，不是配额）
 
-| # | 时间 | 行为 |
-|---|---|---|
-| 1 | 09:30 | 早计划 + 决策窗 1 |
-| 2 | 11:30 | 决策窗 2 |
-| 3 | 14:00 | 决策窗 3 |
-| 4 | 16:00 | 决策窗 4 |
-| 5 | 17:30 | 日终审计 |
-
-- 4 个决策窗，每窗 **1–3 张卡、只装一个项目**；`cs next` 已保证。
-- 5 是**上限**，不是 KPI；没有卡就 quiet，把时间还给用户。
-- 一次调用只处理**一个**决策窗/一批，处理完就停，展示下一个窗口。
-- `attention.windows_used >= config.decision_windows` 时不再开新决策窗，只审计；用户明确要求 P0 例外除外。
-- 细节（窗口判断、预算、quiet、审计）见 `references/daily-rhythm.md`。
+- 决策按 deadline、影响、年龄排序；人可以在任意时间处理任意多批，**没有「窗口用完」这回事**。
+- 单批 1–3 张是单次认知负担，不是每日上限；`cs next` 仍保证一批一个项目。
+- 建议的回顾节奏（可选）：早/午/晚各看一次；不强制，不按固定时间拒绝处理。
+- 只在决策临近截止/已逾期/P0/审计到期时提醒；没有就 quiet，把时间还给用户。
+- 一次调用处理一个当前批；处理完展示队列剩余/下一批，不设每日上限。
+- 细节（排序、提醒、quiet、审计）见 `references/daily-rhythm.md`。
 
 ## 组合摘要（≤5 行）
 
@@ -62,14 +55,14 @@ metadata:
 demo-a 基础设施 · L3 · active · 稳定运行 · no action
 demo-b 缓存优化 · L2 · active · 缓存方案待拍板 · next: 决定 Redis 还是本地缓存
 demo-c 订单迁移 · L1 · active · 迁移脚本已就绪；等待批准 · next: 批准迁移窗口
-next: 11:30 决策窗
+next: 决策队列按 deadline/影响排序，按需处理
 ```
 
 - 每个项目一行：`id/name · autonomy · status/summary · next_human_action`。
 - 不展开 envelope/metrics，除非用户问。
 - `warnings` 只显示可行动项：overdue、budget over、doctor error、focus active；demo 提示可省略。
 
-## 决策窗（一次一张）
+## 决策处理（一次一张）
 
 1. 先检查预算；未超时运行 `cs next --json`。
 2. `quiet: true` → 说 `No decisions; protect the time.`，展示下一窗口，不造卡。
@@ -103,8 +96,8 @@ next: 11:30 决策窗
 
 | 调用 | 行为 |
 |---|---|
-| `/portfolio` / `today` | 组合摘要 + 当前/下一 touchpoint；有卡走决策流程；到 17:30 提示审计 |
-| `/portfolio next` | 强制展示下一批；先检查预算 |
+| `/portfolio` / `today` | 组合摘要 + 当前批/队列；有卡走决策流程；用户要求或当日收尾时提示审计 |
+| `/portfolio next` | 展示下一批；不检查每日窗口配额 |
 | `/portfolio decide <id> <option> [note]` | 直接记录，展示结果 |
 | `/portfolio defer <id> --until <ISO> [reason]` | 直接延期 |
 | `/portfolio audit [--close]` | 展示审计；`--close` 关闭 |
@@ -115,11 +108,11 @@ next: 11:30 决策窗
 
 ## 审计
 
-- 时间 ≥ 17:30 或用户 `/portfolio audit`：
+- 用户 `/portfolio audit`，或当日收尾时（建议，不强制）：
   - 先 `cs audit --json` 展示今天的 counts/attention/warnings；
   - 未关闭时问用户要不要 `--close`，可加一句 note；
   - 关闭后展示 `audit.id`、决策数、延期数、明天优先项（从 open decisions 取 1–3 条）。
-- 审计窗不塞新决策，除非用户明确要求处理 1 个必须今天确认的延期项。
+- 审计不设硬窗口；审计时仍可处理必须今天确认的延期项。
 - 已关闭就展示已有 audit，不重复写；重复 `--close` 会报 `audit already closed`。
 
 ## 错误与安全
