@@ -72,10 +72,8 @@ for f in "$REPO"/agents/*.md; do
 done
 
 link "$REPO/skills/team-mode" "$SKILLS_DIR/team-mode"
-link "$REPO/skills/portfolio" "$SKILLS_DIR/portfolio"
 if [ -n "$EXTRA_SKILLS" ]; then
   link "$REPO/skills/team-mode" "$EXTRA_SKILLS/team-mode"
-  link "$REPO/skills/portfolio" "$EXTRA_SKILLS/portfolio"
 fi
 
 link "$REPO/commands/learn.md" "$COMMANDS_DIR/learn.md"

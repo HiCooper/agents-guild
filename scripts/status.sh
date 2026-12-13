@@ -24,9 +24,7 @@ for f in "$REPO"/agents/*.md; do
   check_link "$BASE/agents/$(basename "$f")"
 done
 check_link "$BASE/skills/team-mode"
-check_link "$BASE/skills/portfolio"
 check_link "$EXTRA_SKILLS/team-mode"
-check_link "$EXTRA_SKILLS/portfolio"
 check_link "$BASE/commands/learn.md"
 
 echo

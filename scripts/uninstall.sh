@@ -55,10 +55,8 @@ for f in "$REPO"/agents/*.md; do
   remove_link "$BASE/agents/$(basename "$f")"
 done
 remove_link "$BASE/skills/team-mode"
-remove_link "$BASE/skills/portfolio"
 if [ -n "$EXTRA_SKILLS" ]; then
   remove_link "$EXTRA_SKILLS/team-mode"
-  remove_link "$EXTRA_SKILLS/portfolio"
 fi
 remove_link "$BASE/commands/learn.md"
 
