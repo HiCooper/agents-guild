@@ -56,9 +56,16 @@
 - 预防: R-017
 - 来源: task:20261212-portfolio-cockpit · 2026-12-12
 
+### C-009 macOS 没有 /bin/true
+- 现象: 用 `/bin/true` 替代 osascript，命令被当成不存在，走 unavailable 分支
+- 根因: macOS 是 `/usr/bin/true`，`/bin/true` 不存在
+- 正确做法: 测试桩用 `/usr/bin/true`；区分 NotFound（未安装）与执行失败
+- 预防: 测试前先 `command -v` 确认桩路径
+- 来源: task:20261213-m1-reminders · 2026-12-13
+
 ## 模板
 
-### C-009 <名称>
+### C-010 <名称>
 - 现象:
 - 根因:
 - 正确做法:

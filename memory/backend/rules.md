@@ -122,11 +122,11 @@
 
 ### R-016 “只读”模式必须覆盖所有写路径
 - 状态: active
-- 来源: task:20261212-portfolio-cockpit · 2026-12-12
+- 来源: task:20261212-portfolio-cockpit · 2026-12-12；task:20261213-m1-reminders · 2026-12-13
 - 触发: 实现 `--peek` / `--dry-run` / 只读查询
-- 规则: 先列出正常命令的所有写入点（INSERT attention、upsert batches、回写 batch_id、events），逐一替换为只读；用前后计数验证
-- 反例: `today --peek` 仍 INSERT attention_days；`next --peek` 仍 upsert batches
-- 验证: peek 前后 `batches|attention_days|events` 计数不变；65 tests
+- 规则: 先列出正常命令的所有写入点（INSERT attention、upsert batches、回写 batch_id、events、meta 去重/已读状态），逐一替换为只读；用前后计数验证
+- 反例: `today --peek` 仍 INSERT attention_days；`next --peek` 仍 upsert batches；`due` 写 meta 去重键
+- 验证: peek/due 前后 `batches|attention_days|events|meta` 计数不变；82 tests
 
 ### R-017 交互层先恢复当前批次，再规划新批
 - 状态: active

@@ -32,6 +32,7 @@
 - 2026-12-12 team reporting：晋升 P-006（上报模板走查 0 卡与 1–3 卡）；inbox 清空
 - 2026-12-12 cockpit：晋升 R-016/R-017、P-007/P-008、C-008；inbox 清空
 - 2026-12-12 cockpit project data：晋升 R-018、P-009；inbox 清空
+- 2026-12-13 M1 reminders：R-016 扩展 meta、晋升 P-010、C-009；inbox 清空
 
 ## 维护约定
 

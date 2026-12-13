@@ -91,9 +91,18 @@
 - 验证: today 默认值与 agents_running 测试；71 tests
 - 来源: task:20261212-cockpit-project-data · 2026-12-12
 
+### P-010 时间敏感功能用入口 env 注入时钟
+- 适用: 测试需要固定 now 的 CLI
+- 步骤:
+  1. 在 `now()` 入口读 `PORTFOLIO_NOW`（RFC3339）；未设置走真实时钟
+  2. 业务函数不层层传 now；窗口判断暴露纯函数单独测
+  3. 测试按 case 设 env；不改变生产默认行为
+- 验证: due before/decision/audit/after 组合；82 tests
+- 来源: task:20261213-m1-reminders · 2026-12-13
+
 ## 模板
 
-### P-010 <名称>
+### P-011 <名称>
 - 适用:
 - 步骤:
 - 验证:
