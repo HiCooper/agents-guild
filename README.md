@@ -179,4 +179,8 @@ scripts/                    # install / uninstall / status
 - 子 agent 不继承主会话上下文，所以分派 prompt 必须自包含；写不清楚就会得到泛泛的结果。
 - 知识库是「个人/团队经验」，不是绝对真理；规则过时了要敢于降级。
 - 全局安装后，六个角色也会出现在普通会话的可委派列表里；它们被描述为「通常由协调者分派」，日常仍以 `/team-mode` 为主。
-- 本仓库目前不是 git 仓库。强烈建议 `git init`：知识变更可追溯、可回滚，这是「越用越稳」的重要一环。
+- 仓库已公开在 GitHub（`HiCooper/agents-guild`）；知识变更通过 commit 记录，可追溯、可回滚。
+
+## License
+
+MIT. See [LICENSE](LICENSE).
