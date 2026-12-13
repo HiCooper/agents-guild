@@ -87,3 +87,59 @@
 - 规则: 先看显式标记（scope、syntax、文件头、用户选择）；没有显式信息时，才对实际要处理的文本做内容检测；检测失败给出明确消息且不改数据
 - 反例: 只看扩展名，新建临时标签直接 no-op；或反过来让内容检测覆盖用户显式设置的语法
 - 验证: Plain Text 下 JSON/SQL 识别；显式 JSON + SQL 内容仍走 JSON；75 tests + 真机临时标签
+
+### R-012 计数与结算只认当前归属
+- 状态: active
+- 来源: task:20261212-v0-cli · 2026-12-12
+- 触发: 同一实体可能进入多个批次/队列/容器，需要计数或结算
+- 规则: 结算时只处理实体当前 `batch_id`/owner 指向的容器；规划转移时从旧 planned 容器移除该实体，空容器标 skipped/删除
+- 反例: 扫描所有 planned batches 结算，同一张卡让 `windows_used` 从 1 变 2
+- 验证: 跨窗口重规划后 decide → `windows_used=1`；旧批 `skipped`、`decision_ids=[]`；45 tests
+
+### R-013 Facade 不能假设只读命令无副作用
+- 状态: active
+- 来源: task:20261212-portfolio-skill · 2026-12-12
+- 触发: 给 CLI 写交互层 / facade / skill
+- 规则: 策略门禁（预算、权限、节奏）放在 facade 层显式检查；不要假设 `today`/`next` 等“读”命令不写库，也不要假设 CLI 已执行预算检查
+- 反例: `cs next` 在超预算时仍返回 planned batch；facade 直接展示，5 窗预算被突破
+- 验证: portfolio skill 展示前检查 `windows_used >= decision_windows`；references 注明 `today/next` 会写 planned batch
+
+### R-014 幂等写操作先读状态再写
+- 状态: active
+- 来源: task:20261212-portfolio-skill · 2026-12-12
+- 触发: close/commit/decide 等可能重复执行的写操作
+- 规则: 先读当前状态；已处理就展示已有结果，不重复写；重复执行返回明确错误/既有记录，原样报告，不自动重试
+- 反例: 第二次 `cs audit --close` 返回 ok:false；facade 若重试或伪造成功会掩盖状态
+- 验证: portfolio skill 先 `cs audit --json` 看 `closed`；重复 close 原样报告
+
+### R-015 名额检查要区分「进入 active」和「已经 active」
+- 状态: active
+- 来源: task:20261212-project-lifecycle · 2026-12-12
+- 触发: WIP/配额/唯一性检查
+- 规则: 只有非 active→active 才做总名额计数；唯一性检查（如 L1）必须排除目标自身；demo/暂停/排队是否计数要在契约写清
+- 反例: resume/update 已 active 项目时把目标自己算进名额，正常操作被误拒
+- 验证: 3 active + queued resume 被拒；pause 一个后 resume 成功；L1 自身更新不误拒；57 tests
+
+### R-016 “只读”模式必须覆盖所有写路径
+- 状态: active
+- 来源: task:20261212-portfolio-cockpit · 2026-12-12
+- 触发: 实现 `--peek` / `--dry-run` / 只读查询
+- 规则: 先列出正常命令的所有写入点（INSERT attention、upsert batches、回写 batch_id、events），逐一替换为只读；用前后计数验证
+- 反例: `today --peek` 仍 INSERT attention_days；`next --peek` 仍 upsert batches
+- 验证: peek 前后 `batches|attention_days|events` 计数不变；65 tests
+
+### R-017 交互层先恢复当前批次，再规划新批
+- 状态: active
+- 来源: task:20261212-portfolio-cockpit · 2026-12-12
+- 触发: 批次/队列/工作流有多张卡，页面或 CLI 每次刷新都重新排序
+- 规则: 先恢复 active 批次（其次最新 planned）及其剩余 open/deferred 卡；当前批全部处理后才规划新批；不要每轮重新按优先级挑项目
+- 反例: 2 卡批决定第 1 张后，peek 切到另一个项目，第 2 张从页面消失
+- 验证: 决定第 1 张后 peek 同批第 2 张；第 2 张后批 done 才切；HTTP 延期剩余卡 200
+
+### R-018 可选集合字段用 Option<Vec<T>>
+- 状态: active
+- 来源: task:20261212-cockpit-project-data · 2026-12-12
+- 触发: 需要区分「字段缺省 → 保留旧值」与「`[]` → 清空」
+- 规则: 反序列化用 `Option<Vec<T>>` + `#[serde(default)]`；写库只对 `Some` 覆盖；`Vec<T>` + `default` 会把缺省变成空数组，等价清空
+- 反例: `agents` 字段缺省时把旧值清空
+- 验证: 缺省保留、`[]` 清空、非法 role/status 拒绝；71 tests

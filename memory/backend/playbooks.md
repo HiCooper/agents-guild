@@ -24,9 +24,76 @@
 - 验证: 75 tests + 真机 ST Plain Text JSON/SQL/随机文本
 - 来源: task:20261212-format-document · 2026-12-12；20261212-temp-buffer-detect 补充内容兜底
 
+### P-003 rusqlite 执行带 PRAGMA 的 migration
+- 适用: Rust + rusqlite 项目初始化 SQLite schema
+- 步骤:
+  1. migration 文件保留 `PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;`
+  2. `conn.execute_batch(include_str!("../migrations/001_init.sql"))` 一次执行
+  3. 连接建立时再单独执行 `PRAGMA foreign_keys=ON`（PRAGMA 是 per-connection）
+  4. 用 `meta.schema_version` 记录版本，migration 用 `CREATE TABLE IF NOT EXISTS`
+- 验证: `cargo test`；`sqlite3 db 'PRAGMA journal_mode'` 为 `wal`
+- 来源: task:20261212-v0-cli · 2026-12-12
+
+### P-004 clap 全局参数放在子命令后面
+- 适用: Rust clap CLI 的 `--json`/`--db` 这类全局开关
+- 步骤:
+  1. `#[arg(long, global = true)]` 声明
+  2. 集成测试同时覆盖 `cs --json today` 与 `cs today --json`
+  3. 子命令位置参数之后也要能解析（如 `cs decide D-X a --json`）
+- 验证: `tests/cli.rs` 中 decide/audit/report 使用尾置 `--json` 通过
+- 来源: task:20261212-v0-cli · 2026-12-12
+
+### P-005 项目 onboarding 模板：status 与 state.summary 必写
+- 适用: 用 CLI 注册新项目 / 生成 project.json
+- 步骤:
+  1. 先看 `cs project add --help`：没有 `--status`，status 只从 `--file` 读取，缺省 active
+  2. active 项目必须写非空 `state.summary`，否则 doctor 报错
+  3. 模板同时写 `status`、`phase`、`autonomy`、`risk_caps`、`envelope`、`state.summary`
+  4. 注册后跑 `cs doctor --json`，有 error 原样报告
+- 验证: 临时 DB 正常 add + doctor ok；无 summary 的 active 项目被 doctor 报错
+- 来源: task:20261212-portfolio-onboarding · 2026-12-12
+
+### P-006 上报模板改动要同时走查 0 卡与 1–3 卡
+- 适用: 给 agent 协议 / CLI 写 JSON 上报模板
+- 步骤:
+  1. 0 卡 status-only 用 stdin dry-run：`cs report --file - --dry-run --json`，payload 只需 `project_id/status/summary/decisions:[]`
+  2. 1–3 卡用完整模板 dry-run，再实际写入
+  3. 临时 DB 用 `PORTFOLIO_DB` 隔离，结束后清理
+  4. 验证 `doctor` 无 error、`decisions` open→decided 链路
+- 验证: 0 卡 `would_accept=[]`；1 卡 `accepted`；doctor errors=[]
+- 来源: task:20261212-team-reporting · 2026-12-12
+
+### P-007 本地 HTTP facade 复用 CLI
+- 适用: 本地单用户 cockpit / 薄 HTTP 层
+- 步骤:
+  1. serve 内用 `current_exe` 调当前 binary 的 `--json` 子命令
+  2. 显式透传 `--db`，避免 `PORTFOLIO_DB` 干扰
+  3. 解析 stdout JSON；错误映射 HTTP status；不复制业务校验/事务
+  4. 页面写操作只允许当次展示的批内 decision
+- 验证: 65 tests；HTTP 200/400/403/409；CLI 与页面语义一致
+- 来源: task:20261212-portfolio-cockpit · 2026-12-12
+
+### P-008 本地 server 随机端口与 CSRF
+- 适用: 支持 `--port 0` 的本地 server
+- 步骤:
+  1. bind 后用实际端口做 Host 白名单与 URL 输出
+  2. 启动期生成 CSRF token，一次性 replace 注入静态 HTML
+  3. POST 校验 `X-CSRF-Token`；Host 只允许 127.0.0.1/localhost
+- 验证: port 0 测试；`Host: evil.example` 403；缺 token 403
+- 来源: task:20261212-portfolio-cockpit · 2026-12-12
+
+### P-009 从 state_json 派生只读字段集中兜底
+- 适用: 查询层从 JSON state 派生 agents/计数/时间
+- 步骤:
+  1. `filter(is_array)` 后再取/计数
+  2. 缺失分别回落 `current_work=null`、`agents=[]`、`reported_at=null`、`agents_running=0`
+  3. 前端只消费稳定形状，不各自处理 null/非数组
+- 验证: today 默认值与 agents_running 测试；71 tests
+- 来源: task:20261212-cockpit-project-data · 2026-12-12
+
 ## 模板
 
-### P-003 <名称>
+### P-010 <名称>
 - 适用:
 - 步骤:
 - 验证:

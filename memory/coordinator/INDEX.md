@@ -27,6 +27,7 @@
 
 - 2026-12-12 初始化：6 条种子规则
 - 2026-12-12 复盘 sublime-formatters：新增 P-001 独立探针
+- 2026-12-12 复盘 portfolio v0：P-001 复用于 Rust CLI 复审（batch_id/校验/demo 探针）
 
 ## 维护约定
 

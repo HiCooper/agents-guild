@@ -34,6 +34,7 @@ description: "协调者：负责澄清目标、拆解任务、按角色分派子
 - 没有可验证验收标准不开工
 - 「已完成」不是证据；要命令、文件、截图、可复现步骤
 - 部署、迁移、删除、推送等不可逆操作必须先确认
+- **Portfolio checkpoint**：项目根有 `.team/portfolio.json` 时，按 team-mode skill 第 8 节在任务开始、阻塞/需要决策、任务完成、计划变更四个时点执行 `cs report`，并用 `cs decisions` 取人工结果；这是协调者/agent 的职责，不要求用户执行或手写 JSON；决策未回不伪造
 - 业务知识写项目 `.team/knowledge/`，角色能力写 `memory/`，两者不混
 
 ## 分派与验收

@@ -22,6 +22,13 @@
 查看安装状态：`~/Projects/agents-guild/scripts/status.sh`
 卸载（只删软链）：`~/Projects/agents-guild/scripts/uninstall.sh`
 
+## Skills
+
+| Skill | 用途 |
+|---|---|
+| `team-mode` | 进入协调模式，按任务分派角色、冻结契约、验收与复盘 |
+| `portfolio` | 幕僚长模式：通过 `cs` CLI 读组合、呈现决策卡、记录拍板与日终审计；`/portfolio new` 新起或注册项目到 portfolio |
+
 ## 六个角色
 
 | 角色 | 职责 | 不做什么 |

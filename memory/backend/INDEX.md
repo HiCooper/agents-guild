@@ -24,6 +24,14 @@
 - 2026-12-12 修复 json-overflow：晋升 R-009、C-003
 - 2026-12-12 统一命令 format_document：晋升 R-010、P-002
 - 2026-12-12 临时标签内容识别：晋升 R-011，P-002 补充内容兜底
+- 2026-12-12 portfolio v0 CLI：晋升 C-004、P-003/P-004；inbox 清空
+- 2026-12-12 portfolio 窗口计数修复：晋升 R-012（结算只认当前 batch_id）
+- 2026-12-12 portfolio skill：晋升 R-013/R-014、C-005；inbox 清空
+- 2026-12-12 project lifecycle：晋升 R-015、C-006；inbox 清空
+- 2026-12-12 portfolio onboarding：晋升 P-005、C-007；inbox 清空
+- 2026-12-12 team reporting：晋升 P-006（上报模板走查 0 卡与 1–3 卡）；inbox 清空
+- 2026-12-12 cockpit：晋升 R-016/R-017、P-007/P-008、C-008；inbox 清空
+- 2026-12-12 cockpit project data：晋升 R-018、P-009；inbox 清空
 
 ## 维护约定
 

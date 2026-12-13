@@ -30,6 +30,7 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 3. 用 4 行向用户复述：**目标 / 不在范围 / 验收 / 主要风险**。
 4. 只问阻塞性问题，最多 3 个；用户说「你定」就按显式假设推进，并把假设写进任务卡。
 5. 需要新任务工作区时才创建 `.team/`，不要提前铺空目录。
+6. 读项目根的 `.team/portfolio.json`；存在才启用第 8 节的 Portfolio checkpoints，不存在就跳过，不影响普通 team-mode。
 
 ## 2. 角色路由（默认最小化）
 
@@ -118,7 +119,31 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 - 需求歧义会改变架构或验收 → 停下来问，不自行脑补。
 - 上下文/时间不足 → 交付阶段性结果 + 未完成清单，明确标注 partial。
 
-## 8. 反模式（出现即自我纠正）
+## 8. Portfolio checkpoints（有 `.team/portfolio.json` 时）
+
+项目根存在 `.team/portfolio.json` 时，协调者在四个检查点自动上报项目状态与决策卡；**不要求用户执行 `cs report`，也不要求用户手写 JSON**。这是 agent 行为协议，不是系统 hook：漏报没有自动告警，靠 `cs doctor` 和页面空状态暴露。
+
+```json
+{"project_id": "proj-x", "db": "~/Projects/portfolio/data/portfolio.db", "report_file": ".team/portfolio-report.json"}
+```
+
+| checkpoint | 何时 | status | decisions |
+|---|---|---|---|
+| 任务开始 | 任务卡/契约就绪、分派前 | `running` | 0–1（如需先确认方向） |
+| 阻塞/需要决策 | 需要人拍板才能继续 | `blocked` 或 `waiting` | 1–3 |
+| 任务完成 | 验收通过、handoff 完成 | `done` | 0（或遗留待决策） |
+| 计划变更（可选） | 范围/契约/优先级变化 | `waiting` | 0–1 |
+
+步骤：
+
+1. 按 `references/portfolio-report.md` 写 `.team/portfolio-report.json`：`project_id`、非空 `summary`、`current_work`、`next_human_action`、`risks`、0–3 张 decisions。
+2. 不确定时先 `cs report --project <id> --file .team/portfolio-report.json --dry-run`；通过后再去掉 `--dry-run` 写入。
+3. 阻塞后继续前取人工结果：`cs decisions --project <id> --status decided --json`。仍未 decided → 继续独立任务或把项目明确标为 `blocked`；**不伪造结果、不自行选 option**。
+4. 失败处理：`.team/portfolio.json` 缺失 → 跳过；`cs` 缺失/DB 未初始化/校验失败 → 原样报告 error，修正模板后重试，不绕过校验；项目可继续本地工作。
+
+细节（完整模板、R3/evidence/confidence/execute_at、P0–P1 deadline、失败处理）见 `references/portfolio-report.md`。
+
+## 9. 反模式（出现即自我纠正）
 
 - **假并行**：有依赖的任务同时发。
 - **甩锅式 prompt**：只给一句「去做 X」，让子 agent 自己猜范围。
@@ -131,3 +156,4 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 - 路由细节与示例：`references/routing.md`
 - 任务卡 / 交付单 / 知识候选模板：`references/handoff.md`
+- portfolio 上报模板与失败处理：`references/portfolio-report.md`
