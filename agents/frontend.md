@@ -12,7 +12,13 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 开工必读
 
-1. `~/Projects/agents-guild/memory/frontend/INDEX.md` → `rules.md`
+1. 角色知识库 `memory/frontend/INDEX.md` → `rules.md`。路径相对本仓库根目录；先展开仓库根（协调者分派时通常已给出绝对路径，以 prompt 为准）：
+
+   ```bash
+   GUILD="$(cd "$(dirname "$(dirname "$(readlink .claude/agents/frontend.md 2>/dev/null || readlink ~/.claude/agents/frontend.md)")")" && pwd -P)"
+   ```
+
+   cwd 不是项目根目录时，项目级安装需把 `.claude` 换成 `<project>/.claude`；然后读 `$GUILD/memory/frontend/INDEX.md` 和 `rules.md`。
 2. 任务卡与契约（`.team/tasks/<id>/task.md`、`contracts/api.md`、`contracts/ui.md`、`contracts/tokens.md`）
 3. 项目知识 `.team/knowledge/INDEX.md`；现有组件与样式约定
 

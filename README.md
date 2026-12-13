@@ -6,9 +6,11 @@
 
 ## 快速开始
 
+以下命令都在本仓库根目录执行：
+
 ```bash
 # 1. 全局安装（软链到 ~/.claude/agents、~/.claude/skills、~/.claude/commands）
-~/Projects/agents-guild/scripts/install.sh
+scripts/install.sh
 
 # 2. 新开一个 Claude Code 会话（让新角色被发现）
 
@@ -19,11 +21,11 @@
 /learn 服务端 事务里不要调外部 HTTP，先落库再调用
 ```
 
-查看安装状态：`~/Projects/agents-guild/scripts/status.sh`（项目级安装加 `--project <dir>`）
-卸载（只删软链）：`~/Projects/agents-guild/scripts/uninstall.sh`
+查看安装状态：`scripts/status.sh`（项目级安装加 `--project <dir>`）
+卸载（只删软链）：`scripts/uninstall.sh`
 
-校验知识库结构（改完 memory/ 或 agents/ 后跑）：`./scripts/lint-memory.py`
-挂到 pre-commit：`./scripts/install-hooks.sh`
+校验知识库结构（改完 memory/ 或 agents/ 后跑）：`scripts/lint-memory.py`
+挂到 pre-commit：`scripts/install-hooks.sh`
 
 ## Skills
 

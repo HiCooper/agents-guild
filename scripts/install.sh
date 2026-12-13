@@ -6,11 +6,6 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-EXPECTED="$HOME/Projects/agents-guild"
-if [ "$REPO" != "$EXPECTED" ]; then
-  echo "警告：仓库不在 $EXPECTED，角色卡/skill 中的固定路径可能失效。" >&2
-  echo "      建议移到该路径，或同步修改文档中的 ~/Projects/agents-guild。" >&2
-fi
 MODE="global"
 PROJECT=""
 

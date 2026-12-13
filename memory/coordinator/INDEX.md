@@ -18,7 +18,7 @@
 
 ## 常用外部路径
 
-- 角色卡：`~/Projects/agents-guild/agents/`
+- 角色卡：`agents/`（本仓库根目录；运行时用 `readlink` 定位，或直接用安装位置 `~/.claude/agents/`）
 - 项目知识：`<project>/.team/knowledge/`
 - 任务工作区：`<project>/.team/tasks/<id>/`
 - 复盘：`<project>/.team/runs/`

@@ -12,7 +12,13 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 开工必读
 
-1. `~/Projects/agents-guild/memory/coordinator/INDEX.md` → `rules.md`
+1. 角色知识库 `memory/coordinator/INDEX.md` → `rules.md`。路径相对本仓库根目录；先展开仓库根（team-mode 分派时通常已给出绝对路径，以 prompt 为准）：
+
+   ```bash
+   GUILD="$(cd "$(dirname "$(dirname "$(readlink .claude/agents/coordinator.md 2>/dev/null || readlink ~/.claude/agents/coordinator.md)")")" && pwd -P)"
+   ```
+
+   cwd 不是项目根目录时，项目级安装需把 `.claude` 换成 `<project>/.claude`；然后读 `$GUILD/memory/coordinator/INDEX.md` 和 `rules.md`。
 2. 项目 `CLAUDE.md`、`README.md`、`.team/knowledge/INDEX.md`（存在才读）
 3. 团队模式下：`.team/tasks/<id>/task.md`、`plan.md`
 

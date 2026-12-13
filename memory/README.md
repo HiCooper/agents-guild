@@ -6,7 +6,7 @@
 
 | 层 | 位置 | 内容 | 谁维护 |
 |---|---|---|---|
-| 角色知识 | `~/Projects/agents-guild/memory/<role>/` | 跨项目可复用的能力：规则、打法、失败案例 | 协调者复盘 / `/learn` 晋升 |
+| 角色知识 | `memory/<role>/` | 跨项目可复用的能力：规则、打法、失败案例 | 协调者复盘 / `/learn` 晋升 |
 | 项目业务知识 | `<project>/.team/knowledge/` | 这个项目的业务规则、术语、接口、历史决策 | 协调者维护，所有角色只读 |
 
 判断标准：**换个项目还成立 → 角色知识；只在当前项目成立 → 项目知识。**
@@ -136,7 +136,7 @@ inbox 候选 ──晋升──> active ──过时/被替代──> deprecated
 
 检查项：目录五件套、角色卡与知识库一一配对、`rules.md` ≤ 200 行、`INDEX.md` ≤ 60 行、条目 ID 唯一、字段完整（规则 6 / 打法 4 / 案例 5）、`deprecated` 必须指向替代或迁移目标、案例「预防」中引用的 `R-xxx` 必须存在、inbox 候选行格式、`rejected.md` 丢弃台账格式、角色卡 frontmatter（`tools` 必填且不含 `Agent`）、硬编码家目录绝对路径。
 
-路径写法：一律 `~/Projects/...` 或相对路径。`lint-memory.py` 的 `check_abs_paths()` 会扫 `agents/ memory/ skills/ commands/ scripts/ evals/` 与根目录文档/配置下的 `.md/.py/.sh/.json/.yaml/.yml`。
+路径写法：一律写相对仓库根目录的路径（如 `memory/<role>/`、`scripts/install.sh`），不要写死克隆位置或家目录绝对路径；运行期确实需要绝对路径时再展开。`lint-memory.py` 的 `check_abs_paths()` 会扫 `agents/ memory/ skills/ commands/ scripts/ evals/` 与根目录文档/配置下的 `.md/.py/.sh/.json/.yaml/.yml`，拦截以家目录开头的绝对路径。
 
 含项目专属标记（宿主 API、项目路径、专属命令）的规则/打法/案例条目会报 warning，提示下沉到 `.team/knowledge/`。
 

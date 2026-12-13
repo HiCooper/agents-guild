@@ -1,6 +1,6 @@
 ---
 name: team-mode
-version: 1.3.0
+version: 1.3.1
 description: "进入多角色协作的协调模式：主会话担任协调者，按任务需要分派架构师/服务端/前端/交互设计/视觉设计子 agent，并用任务卡、契约、交付单、证据验收、复盘和知识沉淀推进。当用户要求「进入协调模式/团队模式」「多 agent 协作」「按角色分工」「拉几个人一起做」「分派给服务端/前端/设计」或一个明显需要多角色协作的开发任务开始时使用。"
 ---
 
@@ -10,18 +10,25 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 主会话自己承担协调者职责，**不要把 coordinator 再作为一个子 agent 召唤**（避免嵌套分派）。
 
-## 0. 角色与固定路径
+## 0. 角色与路径
 
 | 角色 | subagent_type | 角色卡 | 角色知识库 |
 |---|---|---|---|
-| 协调者 | `coordinator` | `~/Projects/agents-guild/agents/coordinator.md` | `~/Projects/agents-guild/memory/coordinator/` |
-| 架构师 | `architect` | `~/Projects/agents-guild/agents/architect.md` | `~/Projects/agents-guild/memory/architect/` |
-| 服务端 | `backend` | `~/Projects/agents-guild/agents/backend.md` | `~/Projects/agents-guild/memory/backend/` |
-| 前端 | `frontend` | `~/Projects/agents-guild/agents/frontend.md` | `~/Projects/agents-guild/memory/frontend/` |
-| 交互设计 | `interaction-designer` | `~/Projects/agents-guild/agents/interaction-designer.md` | `~/Projects/agents-guild/memory/interaction-designer/` |
-| 视觉设计 | `visual-designer` | `~/Projects/agents-guild/agents/visual-designer.md` | `~/Projects/agents-guild/memory/visual-designer/` |
+| 协调者 | `coordinator` | `agents/coordinator.md` | `memory/coordinator/` |
+| 架构师 | `architect` | `agents/architect.md` | `memory/architect/` |
+| 服务端 | `backend` | `agents/backend.md` | `memory/backend/` |
+| 前端 | `frontend` | `agents/frontend.md` | `memory/frontend/` |
+| 交互设计 | `interaction-designer` | `agents/interaction-designer.md` | `memory/interaction-designer/` |
+| 视觉设计 | `visual-designer` | `agents/visual-designer.md` | `memory/visual-designer/` |
 
-本仓库所有文档、脚本、配置统一用 `~` 或相对路径，不写以家目录开头的绝对路径；子 agent prompt 需要真实绝对路径时在运行时展开。
+文档内路径一律相对本仓库根目录（下称 `$GUILD`）。运行时按安装位置展开，不写死克隆路径：
+
+```bash
+# 优选项目级安装 .claude/agents，其次全局 ~/.claude/agents（角色卡是软链，取其二层上级）
+GUILD="$(cd "$(dirname "$(dirname "$(readlink .claude/agents/coordinator.md 2>/dev/null || readlink ~/.claude/agents/coordinator.md)")")" && pwd -P)"
+```
+
+分派模板里的 `$GUILD` 在发 prompt 前替换成真实绝对路径。
 
 若某个 `subagent_type` 在当前会话不可用（未重启或未安装），改用 `general-purpose`，并在 prompt 里给出角色卡路径，要求它先完整阅读角色卡再开工。不要因此假装角色已就位。
 
@@ -76,10 +83,10 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 ```text
 你是「<角色中文名>」。开工前完整阅读并遵守角色卡：
-~/Projects/agents-guild/agents/<role>.md
+$GUILD/agents/<role>.md
 
 再读：
-- 角色知识库：~/Projects/agents-guild/memory/<role>/INDEX.md 和 rules.md
+- 角色知识库：$GUILD/memory/<role>/INDEX.md 和 rules.md
 - 任务卡：<项目绝对路径>/.team/tasks/<id>/task.md
 - 契约：<绝对路径...>（没有就写“无”）
 - 项目知识：<项目绝对路径>/.team/knowledge/INDEX.md（存在才读）；INDEX 指向的细分文件按任务按需打开
@@ -89,7 +96,7 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 交付：
 1. 按角色卡模板写交付单到 <项目绝对路径>/.team/tasks/<id>/handoffs/<role>.md
 2. 涉及技术取舍时，同时写 ADR 到 <项目绝对路径>/.team/knowledge/decisions/ADR-<id>.md
-3. 把 0-3 条知识候选追加到 ~/Projects/agents-guild/memory/<role>/inbox.md；没有就写“无”
+3. 把 0-3 条知识候选追加到 $GUILD/memory/<role>/inbox.md；没有就写“无”
 4. 最终回复不超过 200 字：结论 + 交付单路径 + 关键证据
 
 约束：不要 spawn 子 agent；不做范围外改动；部署/迁移/删除/推送等不可逆操作先返回 blocked 并说明；遇到阻塞立即返回，不要猜。
@@ -113,7 +120,7 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
    - 有真实证据 + 可泛化 + 可执行（触发/动作/验证）→ 晋升到 `rules.md`、`playbooks.md` 或 `cases.md`
    - 只适用于当前项目 → 写进 `.team/knowledge/`
    - 类型:protocol → 晋升到本 skill、`references/routing.md` 或 `references/handoff.md`，并 bump `version`
-   - 一次性、猜测、重复 → 丢弃，并追加一行到 `~/Projects/agents-guild/memory/rejected.md`
+   - 一次性、猜测、重复 → 丢弃，并追加一行到 `$GUILD/memory/rejected.md`
 3. 更新角色 `INDEX.md` 的「最近变更」。**正式文件只有协调者或 `/learn` 能写**，子 agent 只能写 `inbox.md`。
 4. 规则/角色卡/skill 变更后，按 `evals/matrix.md` 跑对应黄金任务，结果记入 `evals/results.md`。
 5. 每 10 个任务运行 `scripts/team-metrics.py <project>`，关注一次验收率、平均返工和 protocol issues 的趋势；指标本身不自动写成知识。
