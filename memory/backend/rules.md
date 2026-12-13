@@ -143,3 +143,19 @@
 - 规则: 反序列化用 `Option<Vec<T>>` + `#[serde(default)]`；写库只对 `Some` 覆盖；`Vec<T>` + `default` 会把缺省变成空数组，等价清空
 - 反例: `agents` 字段缺省时把旧值清空
 - 验证: 缺省保留、`[]` 清空、非法 role/status 拒绝；71 tests
+
+### R-019 可选字段缺省语义逐字段定义
+- 状态: active
+- 来源: task:20261213-m2-agent-reporting · 2026-12-13
+- 触发: CLI/API 有可选字段，需要区分保留、清空、覆盖
+- 规则: 契约逐字段写三态：缺省→保留 / 显式空→清空 / 显式值→覆盖；不要对所有字段统一「缺省保留」或「缺省清空」
+- 反例: agents 缺省保留，current_work 缺省却写 null，调用方以为都保留
+- 验证: checkpoint 缺省 agents 保留、`--agent` 替换、`--clear-agents` 清空；current_work 缺省 null 已文档化
+
+### R-020 低频活动写操作不要更新「最近上报时间」
+- 状态: active
+- 来源: task:20261213-m2-agent-reporting · 2026-12-13
+- 触发: agent start/finish 等生命周期写操作
+- 规则: 区分状态报告（checkpoint/report 更新 `reported_at`）与活动日志（只改 agents/updated_at）；否则 >24h 过期检查会被活动掩盖
+- 反例: agent start 刷新 reported_at，项目状态实际已陈旧
+- 验证: agent start/finish 后 reported_at 不变；91 tests

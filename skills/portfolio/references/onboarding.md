@@ -122,8 +122,11 @@ cs doctor --json   # 有 errors 时退出码 2；仍要保留并展示输出
 ## Portfolio
 - 默认 DB：`~/Projects/portfolio/data/portfolio.db`（或 `PORTFOLIO_DB`）
 - 机器标记：`.team/portfolio.json`（缺失则不上报）
-- 上报协议：team-mode skill 的 Portfolio checkpoints——协调者/agent 在任务开始、阻塞/需要决策、完成、计划变更时执行 `cs report`；用户只拍板，不执行 `cs report`、不手写 JSON
-- 检查点命令：`cs report --project <id> --file .team/portfolio-report.json`（先 `--dry-run`）
+- 上报协议：team-mode skill 的 Portfolio checkpoints——status/current_work/agents 用 `cs checkpoint`，决策卡用 `cs report`；用户只拍板，不执行任何 `cs` 命令、不手写 JSON
+- 检查点命令：`cs checkpoint --project <id> --status running --summary "<进度>" --current-work "<工作>" --agent backend=running[:task]`
+- 决策命令：`cs report --project <id> --file .team/portfolio-report.json`（先 `--dry-run`）
+- 子 agent：派发前 `cs agent start --project <id> --role <role> [--task <task>]`，完成后 `cs agent finish --project <id> --role <role>`
+- 任务完成：`cs checkpoint --project <id> --status done --summary "<结果>" --clear-agents`
 - 取人工结果：`cs decisions --project <id> --status decided --json`
 - 决策未回：继续独立任务或明确 blocked，不伪造
 - R3 永远人工；v0 不自动执行默认动作
@@ -138,7 +141,8 @@ cs doctor --json   # 有 errors 时退出码 2；仍要保留并展示输出
 ## Work
 - 用 `/team-mode` 做任务拆解、分派、验收、复盘；上报按 team-mode 的 Portfolio checkpoints 执行
 - 项目知识放 `.team/knowledge/`
-- 任务开始/阻塞/需要决策/完成时由 agent 调用 `cs report`
+- 任务开始/阻塞/需要决策/完成时由 agent 调用 `cs checkpoint`（status/agents）；需要人拍板时再按第 4 节写 `.team/portfolio-report.json` 并 `cs report`；派发子 agent 前后用 `cs agent start|finish`
+- 用户只拍板，不执行任何 `cs` 命令
 ```
 
 - autonomy 行按实际值写（L1/L2...）。
@@ -195,7 +199,7 @@ cs doctor --json   # 有 errors 时退出码 2；仍要保留并展示输出
 允许: 仓库内 R0/R1
 禁止: R2/R3、deploy/migrate/delete/force push
 预算: 120 人类分钟/周 · 14 天
-上报: agent 在检查点执行 cs report（用户只拍板）· 取结果: cs decisions
+上报: agent 在检查点执行 cs checkpoint / cs report（用户只拍板）· 取结果: cs decisions
 确认后创建文件并注册。
 ```
 

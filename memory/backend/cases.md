@@ -63,9 +63,16 @@
 - 预防: 测试前先 `command -v` 确认桩路径
 - 来源: task:20261213-m1-reminders · 2026-12-13
 
+### C-010 cargo fmt 改动无关文件
+- 现象: 在 non-fmt-clean 仓库直接 `cargo fmt`，改到 due.rs/notify.rs/render.rs 等无关文件
+- 根因: fmt 作用于全仓库
+- 正确做法: 只格式化本次改动文件，或 fmt 后对无关文件 `git checkout --`；提交前 `git diff --stat` 复核范围
+- 预防: 交付前检查 diff 是否只含本次范围
+- 来源: task:20261213-m2-agent-reporting · 2026-12-13
+
 ## 模板
 
-### C-010 <名称>
+### C-011 <名称>
 - 现象:
 - 根因:
 - 正确做法:

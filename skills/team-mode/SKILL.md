@@ -121,20 +121,50 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 ## 8. Portfolio checkpoints（有 `.team/portfolio.json` 时）
 
-项目根存在 `.team/portfolio.json` 时，协调者在四个检查点自动上报项目状态与决策卡；**不要求用户执行 `cs report`，也不要求用户手写 JSON**。这是 agent 行为协议，不是系统 hook：漏报没有自动告警，靠 `cs doctor` 和页面空状态暴露。
+项目根存在 `.team/portfolio.json` 时，协调者在四个检查点自动上报项目状态；**不要求用户执行任何 `cs` 命令，也不要求用户手写 JSON**。这是 agent 行为协议，不是系统 hook：漏报没有自动告警，靠 `cs doctor` 和页面空状态暴露。
 
 ```json
 {"project_id": "proj-x", "db": "~/Projects/portfolio/data/portfolio.db", "report_file": ".team/portfolio-report.json"}
 ```
 
-| checkpoint | 何时 | status | decisions |
+| checkpoint | 何时 | 命令 | status |
 |---|---|---|---|
-| 任务开始 | 任务卡/契约就绪、分派前 | `running` | 0–1（如需先确认方向） |
-| 阻塞/需要决策 | 需要人拍板才能继续 | `blocked` 或 `waiting` | 1–3 |
-| 任务完成 | 验收通过、handoff 完成 | `done` | 0（或遗留待决策） |
-| 计划变更（可选） | 范围/契约/优先级变化 | `waiting` | 0–1 |
+| 任务开始 | 任务卡/契约就绪、分派前 | `cs checkpoint` | `running` |
+| 阻塞/需要决策 | 需要人拍板才能继续 | `cs checkpoint` + `cs report`（决策卡） | `blocked` 或 `waiting` |
+| 任务完成 | 验收通过、handoff 完成 | `cs checkpoint --clear-agents` | `done` |
+| 计划变更（可选） | 范围/契约/优先级变化 | `cs checkpoint` | `waiting` |
 
-步骤：
+### 8.1 状态与 agents：`cs checkpoint`
+
+用 flags 上报，不写 JSON 文件，不创建 decision：
+
+```bash
+cs checkpoint --project <id> --status running --summary "实现订单查询接口" \
+  --current-work "接口实现" --next-human-action "无" \
+  --agent backend=running:接口实现 --agent architect=idle --json
+```
+
+- `--agent role=status[:task]` 可重复，最多 20；`status` ∈ `running|idle|blocked`；task 含冒号时保留剩余部分；同一 role 重复时后者覆盖。
+- 不传 `--agent` 且不传 `--clear-agents`：保留旧 agents；传 `--agent`：整体替换。
+- 任务完成：`cs checkpoint --project <id> --status done --summary "<结果>" --clear-agents --json`，避免残留“运行中”。
+- 失败（项目不存在、非法 status/role/格式、>20）原样报告 error，不绕过校验。
+
+### 8.2 子 agent 生命周期：`cs agent`
+
+派发子 agent 前 `start`，完成后 `finish`；`list` 用于核对：
+
+```bash
+cs agent start --project <id> --role backend --task "接口实现" --json
+cs agent finish --project <id> --role backend --json   # 不存在时幂等 noop
+cs agent list --project <id> --json
+```
+
+- agent 活动只改 `state.agents`，**不改 `reported_at`**；项目状态报告仍由 checkpoint/report 负责。
+- 最多 20 个 role；非法 role/项目 error 原样报告。
+
+### 8.3 需要决策：`cs report`
+
+阻塞或需要人拍板时，用 `cs report` 上报 0–3 张决策卡（可同时用 `cs checkpoint` 更新 status/agents）：
 
 1. 按 `references/portfolio-report.md` 写 `.team/portfolio-report.json`：`project_id`、非空 `summary`、`current_work`、`next_human_action`、`risks`、0–3 张 decisions。
 2. 不确定时先 `cs report --project <id> --file .team/portfolio-report.json --dry-run`；通过后再去掉 `--dry-run` 写入。
@@ -142,6 +172,8 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 4. 失败处理：`.team/portfolio.json` 缺失 → 跳过；`cs` 缺失/DB 未初始化/校验失败 → 原样报告 error，修正模板后重试，不绕过校验；项目可继续本地工作。
 
 细节（完整模板、R3/evidence/confidence/execute_at、P0–P1 deadline、失败处理）见 `references/portfolio-report.md`。
+
+**人不需要执行任何命令**：不要求用户运行 `cs checkpoint` / `cs report` / `cs agent`，不要求手写 JSON；用户只拍板。
 
 ## 9. 反模式（出现即自我纠正）
 

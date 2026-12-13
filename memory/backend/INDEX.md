@@ -33,6 +33,7 @@
 - 2026-12-12 cockpit：晋升 R-016/R-017、P-007/P-008、C-008；inbox 清空
 - 2026-12-12 cockpit project data：晋升 R-018、P-009；inbox 清空
 - 2026-12-13 M1 reminders：R-016 扩展 meta、晋升 P-010、C-009；inbox 清空
+- 2026-12-13 M2 agent reporting：晋升 R-019/R-020、C-010；inbox 清空
 
 ## 维护约定
 
