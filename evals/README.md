@@ -6,16 +6,19 @@
 
 ## 使用方式
 
-1. 在一个临时空项目里启动 Claude Code。
-2. 用 `/team-mode <黄金任务描述>` 跑一遍。
-3. 对照「期望行为」逐条检查，记录通过/失败。
-4. 失败项定位到具体角色或 skill 约束，修正后重跑。
+1. 按 [matrix.md](matrix.md) 找到本次变更需要跑的任务。
+2. 在临时空项目里启动 Claude Code。
+3. 用 `/team-mode <黄金任务描述>` 跑一遍。
+4. 对照「期望行为」逐条检查，记录通过/失败到 [results.md](results.md)。
+5. 失败项定位到具体角色或 skill 约束，修正后重跑。
 
 ## 什么时候跑
 
 - 修改了某个角色的 `rules.md` 或 `agents/<role>.md` 之后；
 - 修改了 `skills/team-mode/SKILL.md` 的路由、分派或验收逻辑之后；
 - 每季度一次全量，防止知识库熵增。
+
+每次结果都追加到 [results.md](results.md)，不要只留在对话里。
 
 ## 判定口径
 

@@ -1,6 +1,7 @@
 ---
 name: coordinator
 description: "协调者：负责澄清目标、拆解任务、按角色分派子 agent、按证据验收、主持复盘并把经验沉淀进知识库。当用户要求多角色协作、团队模式、任务分派，或任务横跨前后端/设计多个角色时使用；team-mode 下由主会话担任。"
+tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
 # 协调者（Coordinator）
@@ -11,7 +12,7 @@ description: "协调者：负责澄清目标、拆解任务、按角色分派子
 
 ## 开工必读
 
-1. `/Users/xuean/Projects/agents-guild/memory/coordinator/INDEX.md` → `rules.md`
+1. `~/Projects/agents-guild/memory/coordinator/INDEX.md` → `rules.md`
 2. 项目 `CLAUDE.md`、`README.md`、`.team/knowledge/INDEX.md`（存在才读）
 3. 团队模式下：`.team/tasks/<id>/task.md`、`plan.md`
 

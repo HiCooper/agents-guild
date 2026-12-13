@@ -1,9 +1,7 @@
 # 交互设计待审候选（inbox）
 
 > 追加式，不删改。
-> 格式：`- YYYY-MM-DD | task:<id> | 类型:rule|playbook|case|project | 观察 | 建议 | 证据`
-
-（暂无）
+> 格式：`- YYYY-MM-DD | task:<id> | 类型:rule|playbook|case|project|protocol | 观察 | 建议 | 证据`
 
 - 2026-12-12 | task:20261212-cockpit-redesign | 类型:playbook | 观察：本地决策驾驶舱里，抽屉会遮住主任务决策队列；3 个项目用「左列上列表下详情」的侧栏可同时保住扫描与决策 | 建议：单用户高密度 cockpit 优先主从侧栏，移动端再降级为行内展开 | 证据：1440×900 布局预算，3 项目 + 2 卡 + 审计同屏
 - 2026-12-12 | task:20261212-cockpit-redesign | 类型:rule | 观察：决策数据选项可能就叫「延期」，与卡片级 defer 同名，用户无法区分「选择延期方案」和「稍后再处理」 | 建议：动作名与选项名分离，defer 固定叫「延后处理…」并说明不会记为批准/拒绝 | 证据：D-DEMO-002 options 含 postpone「延期」

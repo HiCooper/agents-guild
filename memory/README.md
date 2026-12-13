@@ -22,6 +22,8 @@ memory/<role>/
 └── inbox.md       # 子 agent 的原始候选，append-only
 ```
 
+仓库级 `memory/rejected.md` 记录被丢弃的候选（不是角色目录的一部分），一行一条，避免下次重复提出。
+
 ## 写入权限（关键约束）
 
 | 文件 | 子 agent | 协调者复盘 | `/learn` |
@@ -30,6 +32,7 @@ memory/<role>/
 | `rules.md` / `playbooks.md` / `cases.md` | ❌ | ✅ | ✅ |
 | `INDEX.md` | ❌ | ✅ | ✅ |
 | 项目 `.team/knowledge/` | ❌ | ✅ | ✅ |
+| `memory/rejected.md` | ❌ | ✅ 追加 | ✅ |
 
 子 agent 只写候选，不直接改正式规则。原因：单次任务里的「经验」经常是局部成立、甚至是错的；必须经过复盘和去重才能固化。协调者是唯一写者，避免并发写入互相覆盖。
 
@@ -42,6 +45,34 @@ memory/<role>/
 3. **可执行**：能写成「触发条件 → 正确动作 → 怎么验证」。写不出验证方式的，不算规则，最多算笔记。
 
 不满足就丢弃，并在复盘里写明原因。**宁可少一条，不要多一条错的。**
+
+### 案例（C）分诊：项目行为还是通用机制
+
+写 case 前先做一次「占位符测试」：把项目名、命令、领域名词替换成占位符后——
+
+- `现象 / 根因 / 正确做法` 仍成立 → 泛化后留在角色库；具体项目场景放 `来源` 或下沉到项目知识。
+- 不成立（只是某个项目的 API/业务语义）→ 整条下沉到 `<project>/.team/knowledge/`，保留 `C-xxx` 编号并在文件末尾「已下沉」登记。
+- 可迁移教训已被某条 R/P 覆盖 → 角色库不重复保留 case，只留证据锚点；必要时把「预防」提炼成规则或打法。
+
+> `lint-memory.py` 会对 rules / playbooks / cases 正文做项目标记提示（warning）。命中不等于必须下沉，最终按上面的占位符测试判断。
+
+### 协议候选（protocol）
+
+路由、分派、验收和模板层面的问题不进 `rules.md` / `cases.md`：
+
+- 子 agent 在 inbox 里用 `类型:protocol` 记录；
+- 协调者按月评审，晋升到 `skills/team-mode/`（SKILL / routing / handoff），bump `version` 并记 `CHANGELOG.md`；
+- 丢弃的协议候选同样追加到 `memory/rejected.md`。
+
+### 丢弃的候选
+
+`memory/rejected.md` 一行一条：
+
+```markdown
+- YYYY-MM-DD | <role> | 类型 | <候选摘要> | <丢弃原因> | task:<id>
+```
+
+用途是防止同一个候选被反复提出；保留 6–12 个月后可归档。
 
 ## 条目格式
 
@@ -94,11 +125,36 @@ inbox 候选 ──晋升──> active ──过时/被替代──> deprecated
 - `playbooks.md` / `cases.md` 按关键词或 INDEX 指针按需读；
 - 不要把整个目录塞进 prompt，也不要把过程日志抄进知识库。
 
+## 结构校验（可执行）
+
+治理规则不靠记，靠脚本：
+
+```bash
+./scripts/lint-memory.py            # 有 error 退出码 1
+./scripts/lint-memory.py --strict   # warning 也算失败
+```
+
+检查项：目录五件套、角色卡与知识库一一配对、`rules.md` ≤ 200 行、`INDEX.md` ≤ 60 行、条目 ID 唯一、字段完整（规则 6 / 打法 4 / 案例 5）、`deprecated` 必须指向替代或迁移目标、案例「预防」中引用的 `R-xxx` 必须存在、inbox 候选行格式、`rejected.md` 丢弃台账格式、角色卡 frontmatter（`tools` 必填且不含 `Agent`）、硬编码家目录绝对路径。
+
+路径写法：一律 `~/Projects/...` 或相对路径。`lint-memory.py` 的 `check_abs_paths()` 会扫 `agents/ memory/ skills/ commands/ scripts/ evals/` 与根目录文档/配置下的 `.md/.py/.sh/.json/.yaml/.yml`。
+
+含项目专属标记（宿主 API、项目路径、专属命令）的规则/打法/案例条目会报 warning，提示下沉到 `.team/knowledge/`。
+
+下沉后保留编号，在文件末尾登记：
+
+```markdown
+## 已下沉到项目知识（保留编号，勿复用）
+
+- R-0xx → `<project>/.team/knowledge/<file>.md` PB-0xx
+```
+
+脚本会校验迁移目标文件真实存在；外部项目仓库不在同级目录时（干净克隆、CI、worktree）降为 warning，`--strict` 下仍会失败。同一编号不得同时出现在正文和登记里。
+
 ## 维护节奏
 
 - **每个任务结束**：处理本次角色的 inbox（协调者）。
-- **每 10 个任务或每月**：合并重复规则、降级过时规则、抽查 3 条规则的验证方式是否还成立。
-- **规则变更后**：跑一遍 `evals/golden-tasks.md` 里对应的黄金任务，确认没有制造新问题。
+- **每 10 个任务或每月**：合并重复规则、降级过时规则、抽查 3 条规则的验证方式是否还成立；跑 `scripts/team-metrics.py <project>` 看一次验收率、返工和协议问题趋势。
+- **规则变更后**：按 `evals/matrix.md` 跑对应黄金任务，结果记入 `evals/results.md`，确认没有制造新问题。
 
 ## 反污染红线
 

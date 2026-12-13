@@ -1,10 +1,40 @@
 #!/usr/bin/env bash
 # 查看安装状态：哪些软链存在、指向哪里、源码是否完整。
+# 用法:
+#   ./scripts/status.sh                  # 查看全局安装
+#   ./scripts/status.sh --project <dir>  # 查看某个项目的安装
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BASE="$HOME/.claude"
-EXTRA_SKILLS="$HOME/.agents/skills"
+MODE="global"
+PROJECT=""
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --project)
+      MODE="project"
+      PROJECT="${2:?--project 需要一个项目目录}"
+      shift 2
+      ;;
+    -h|--help)
+      echo "用法: status.sh [--project <dir>]"
+      exit 0
+      ;;
+    *)
+      echo "未知参数: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [ "$MODE" = "global" ]; then
+  BASE="$HOME/.claude"
+  EXTRA_SKILLS="$HOME/.agents/skills"
+else
+  [ -d "$PROJECT" ] || { echo "项目目录不存在：$PROJECT" >&2; exit 1; }
+  BASE="$(cd "$PROJECT" && pwd)/.claude"
+  EXTRA_SKILLS=""
+fi
 
 printf '%-46s %s\n' "安装位置" "状态"
 printf '%-46s %s\n' "------------------------------------------------" "--------"
@@ -24,7 +54,9 @@ for f in "$REPO"/agents/*.md; do
   check_link "$BASE/agents/$(basename "$f")"
 done
 check_link "$BASE/skills/team-mode"
-check_link "$EXTRA_SKILLS/team-mode"
+if [ -n "$EXTRA_SKILLS" ]; then
+  check_link "$EXTRA_SKILLS/team-mode"
+fi
 check_link "$BASE/commands/learn.md"
 
 echo

@@ -45,6 +45,26 @@
 - YYYY-MM-DD：
 ```
 
+## 架构决策记录（ADR）
+
+触发：技术选型、数据模型、跨端契约、不可逆变更。位置：`<project>/.team/knowledge/decisions/ADR-<id>.md`。
+
+```markdown
+# ADR-<id> <决策标题>
+
+- 状态: proposed | accepted | superseded
+- 日期: YYYY-MM-DD
+- 背景: <约束、现状证据、要解决的问题>
+- 选项: <A / B / C，各自的成本、风险、可逆性>
+- 决策: <选了什么，明确不做什么>
+- 后果: <获得什么、失去什么、失效条件>
+- 回滚: <怎么撤销或降级>
+- 复核条件: <什么情况下重新评估>
+- 来源: task:<id>
+```
+
+架构师负责产出；协调者验收时检查 ADR 是否存在、是否写了代价/回滚/复核条件。项目知识只是索引和结论，完整取舍留在 ADR。
+
 ## 交付单（handoffs/<role>.md）
 
 ```markdown
@@ -75,19 +95,42 @@
 ## 知识候选（inbox.md 追加格式）
 
 ```markdown
-- YYYY-MM-DD | task:<id> | 类型:rule|playbook|case|project | 观察:<发生了什么> | 建议:<触发条件 + 正确动作> | 证据:<命令/文件/用户原话>
+- YYYY-MM-DD | task:<id> | 类型:rule|playbook|case|project|protocol | 观察:<发生了什么> | 建议:<触发条件 + 正确动作> | 证据:<命令/文件/用户原话>
 ```
 
 ## 复盘（runs/<date>-<slug>.md）
 
+frontmatter 是机器可读的指标源；正文写判断和原因。
+
 ```markdown
+---
+task: <id>
+date: YYYY-MM-DD
+roles: [backend, frontend]
+result: done | partial | abandoned
+first_pass: true | false
+rework_rounds: 0
+escalated: false
+knowledge: {promoted: 0, sunk: 0, discarded: 0}
+protocol_issues: 0
+---
+
 # Run <id>
 
-- 结果：done | partial | abandoned
+## 过程
 - 角色与轮次：
-- 验收一次通过：是/否
 - 返工原因：
 - 关键决策：
-- 知识处理：晋升 x 条 / 转项目知识 y 条 / 丢弃 z 条（原因）
-- 下次改进：
+
+## 知识处理
+- 晋升 x 条 / 下沉 y 条 / 丢弃 z 条（原因）
+
+## 协议问题
+- 无 / <本次暴露的路由、分派、验收或模板问题>
+
+## 下次改进
+- ...
 ```
+
+指标汇总：`scripts/team-metrics.py <project>`（只读，解析 frontmatter）。
+

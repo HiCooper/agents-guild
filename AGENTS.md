@@ -17,6 +17,9 @@
 4. 新增正式知识条目 → 只进 `rules.md` / `playbooks.md` / `cases.md`，格式见 `memory/README.md`；子 agent 只能写 `inbox.md`。
 5. 新增角色 → 角色卡 + 知识库 + skill 路由表 + routing 参考 + 重跑 install。
 6. 改完后运行 `scripts/status.sh`，确认软链与条目数正常。
+7. 改完知识库或角色卡后运行 `scripts/lint-memory.py`，error 必须清零再提交（可选：`scripts/install-hooks.sh` 挂到 pre-commit）。规则/角色卡/SKILL 的行为变更还要按 `evals/matrix.md` 跑对应黄金任务，结果记入 `evals/results.md`。
+8. 项目专属知识不要写进 `memory/<role>/`：下沉到 `<project>/.team/knowledge/`，并在原文件末尾用「已下沉」小节登记编号与目标。
+9. **不写硬编码家目录绝对路径**：文档、脚本、配置一律用 `~` 或相对路径；子 agent prompt 需要真实绝对路径时在运行时展开。`lint-memory.py` 会拦截。
 
 ## 提交信息建议
 

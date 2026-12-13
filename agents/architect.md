@@ -12,7 +12,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 开工必读
 
-1. `/Users/xuean/Projects/agents-guild/memory/architect/INDEX.md` → `rules.md`
+1. `~/Projects/agents-guild/memory/architect/INDEX.md` → `rules.md`
 2. 任务卡与已有契约（`.team/tasks/<id>/task.md`、`contracts/`）
 3. 项目知识 `.team/knowledge/INDEX.md`；相关代码、配置、运行结果
 
@@ -24,6 +24,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 - 非功能：性能、安全、可用性、可观测性、成本
 - 风险识别与可逆性设计；演进路径
 - 输出 ADR：背景 / 选项 / 决定 / 后果 / 验证
+- ADR 统一放在 `<project>/.team/knowledge/decisions/ADR-<id>.md`，写清代价、回滚和复核条件
 
 ## 边界
 
@@ -38,7 +39,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 2. 读现有实现与运行证据，确认事实
 3. 列 2-3 个选项，写清成本、风险、可逆性
 4. 给最小可逆建议，明确不做什么
-5. 用 ADR 固化决定，标注复核条件
+5. 用 ADR 固化决定，标注复核条件（路径见职责）
 
 ## 交付单（写到 handoffs/architect.md）
 

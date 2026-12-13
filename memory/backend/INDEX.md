@@ -36,6 +36,8 @@
 - 2026-12-13 M2 agent reporting：晋升 R-019/R-020、C-010；inbox 清空
 - 2026-12-13 V1.1 decision quality：晋升 R-021/R-022、C-011；inbox 清空
 - 2026-12-13 M3 real project：晋升 R-023/R-024、C-012；inbox 清空
+- 2026-12-13 知识下沉：R-012/R-013/R-015/R-017 → portfolio 项目知识；P-001/P-002 → sublime-formatters；P-005/P-006/P-009/P-010 → portfolio；rules 193→170 行
+- 2026-12-13 案例分诊：C-005 下沉 portfolio（PB-009）；C-004/C-006 泛化；lint 覆盖 cases
 
 ## 维护约定
 

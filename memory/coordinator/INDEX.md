@@ -18,7 +18,7 @@
 
 ## 常用外部路径
 
-- 角色卡：`/Users/xuean/Projects/agents-guild/agents/`
+- 角色卡：`~/Projects/agents-guild/agents/`
 - 项目知识：`<project>/.team/knowledge/`
 - 任务工作区：`<project>/.team/tasks/<id>/`
 - 复盘：`<project>/.team/runs/`

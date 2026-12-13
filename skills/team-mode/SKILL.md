@@ -1,6 +1,6 @@
 ---
 name: team-mode
-version: 1.2.0
+version: 1.3.0
 description: "进入多角色协作的协调模式：主会话担任协调者，按任务需要分派架构师/服务端/前端/交互设计/视觉设计子 agent，并用任务卡、契约、交付单、证据验收、复盘和知识沉淀推进。当用户要求「进入协调模式/团队模式」「多 agent 协作」「按角色分工」「拉几个人一起做」「分派给服务端/前端/设计」或一个明显需要多角色协作的开发任务开始时使用。"
 ---
 
@@ -14,14 +14,16 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 | 角色 | subagent_type | 角色卡 | 角色知识库 |
 |---|---|---|---|
-| 协调者 | `coordinator` | `/Users/xuean/Projects/agents-guild/agents/coordinator.md` | `/Users/xuean/Projects/agents-guild/memory/coordinator/` |
-| 架构师 | `architect` | `/Users/xuean/Projects/agents-guild/agents/architect.md` | `/Users/xuean/Projects/agents-guild/memory/architect/` |
-| 服务端 | `backend` | `/Users/xuean/Projects/agents-guild/agents/backend.md` | `/Users/xuean/Projects/agents-guild/memory/backend/` |
-| 前端 | `frontend` | `/Users/xuean/Projects/agents-guild/agents/frontend.md` | `/Users/xuean/Projects/agents-guild/memory/frontend/` |
-| 交互设计 | `interaction-designer` | `/Users/xuean/Projects/agents-guild/agents/interaction-designer.md` | `/Users/xuean/Projects/agents-guild/memory/interaction-designer/` |
-| 视觉设计 | `visual-designer` | `/Users/xuean/Projects/agents-guild/agents/visual-designer.md` | `/Users/xuean/Projects/agents-guild/memory/visual-designer/` |
+| 协调者 | `coordinator` | `~/Projects/agents-guild/agents/coordinator.md` | `~/Projects/agents-guild/memory/coordinator/` |
+| 架构师 | `architect` | `~/Projects/agents-guild/agents/architect.md` | `~/Projects/agents-guild/memory/architect/` |
+| 服务端 | `backend` | `~/Projects/agents-guild/agents/backend.md` | `~/Projects/agents-guild/memory/backend/` |
+| 前端 | `frontend` | `~/Projects/agents-guild/agents/frontend.md` | `~/Projects/agents-guild/memory/frontend/` |
+| 交互设计 | `interaction-designer` | `~/Projects/agents-guild/agents/interaction-designer.md` | `~/Projects/agents-guild/memory/interaction-designer/` |
+| 视觉设计 | `visual-designer` | `~/Projects/agents-guild/agents/visual-designer.md` | `~/Projects/agents-guild/memory/visual-designer/` |
 
-若某个 `subagent_type` 在当前会话不可用（未重启或未安装），改用 `general-purpose`，并在 prompt 里附上角色卡绝对路径，要求它先完整阅读角色卡再开工。不要因此假装角色已就位。
+本仓库所有文档、脚本、配置统一用 `~` 或相对路径，不写以家目录开头的绝对路径；子 agent prompt 需要真实绝对路径时在运行时展开。
+
+若某个 `subagent_type` 在当前会话不可用（未重启或未安装），改用 `general-purpose`，并在 prompt 里给出角色卡路径，要求它先完整阅读角色卡再开工。不要因此假装角色已就位。
 
 ## 1. 启动序列
 
@@ -55,6 +57,7 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 ```
 <project>/.team/
 ├── knowledge/INDEX.md            # 项目业务知识（所有角色共享，单一事实源）
+├── knowledge/decisions/ADR-<id>.md  # 技术取舍：背景/选项/决定/后果/回滚
 ├── tasks/<YYYYMMDD-slug>/
 │   ├── task.md                   # 任务卡
 │   ├── plan.md                   # 拆解、角色、依赖、验收、状态
@@ -73,20 +76,21 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 ```text
 你是「<角色中文名>」。开工前完整阅读并遵守角色卡：
-/Users/xuean/Projects/agents-guild/agents/<role>.md
+~/Projects/agents-guild/agents/<role>.md
 
 再读：
-- 角色知识库：/Users/xuean/Projects/agents-guild/memory/<role>/INDEX.md 和 rules.md
+- 角色知识库：~/Projects/agents-guild/memory/<role>/INDEX.md 和 rules.md
 - 任务卡：<项目绝对路径>/.team/tasks/<id>/task.md
 - 契约：<绝对路径...>（没有就写“无”）
-- 项目知识：<项目绝对路径>/.team/knowledge/INDEX.md（存在才读）
+- 项目知识：<项目绝对路径>/.team/knowledge/INDEX.md（存在才读）；INDEX 指向的细分文件按任务按需打开
 
 只允许修改：<路径清单>。禁止修改：<路径清单>。
 
 交付：
 1. 按角色卡模板写交付单到 <项目绝对路径>/.team/tasks/<id>/handoffs/<role>.md
-2. 把 0-3 条知识候选追加到 /Users/xuean/Projects/agents-guild/memory/<role>/inbox.md；没有就写“无”
-3. 最终回复不超过 200 字：结论 + 交付单路径 + 关键证据
+2. 涉及技术取舍时，同时写 ADR 到 <项目绝对路径>/.team/knowledge/decisions/ADR-<id>.md
+3. 把 0-3 条知识候选追加到 ~/Projects/agents-guild/memory/<role>/inbox.md；没有就写“无”
+4. 最终回复不超过 200 字：结论 + 交付单路径 + 关键证据
 
 约束：不要 spawn 子 agent；不做范围外改动；部署/迁移/删除/推送等不可逆操作先返回 blocked 并说明；遇到阻塞立即返回，不要猜。
 ```
@@ -97,19 +101,23 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 - **只认证据**：命令输出、测试结果、文件路径、截图、可复现步骤。
 - 逐条对照验收标准；「总结写得像」不等于完成。
+- 涉及技术取舍时，检查 ADR 是否存在，是否写了代价、回滚和复核条件。
 - 不合格：写清现象 / 期望 / 证据，退回同一角色；最多 2 轮，之后升级给用户。
 - 角色间冲突：技术取舍交架构师裁决，产品取舍交用户，协调者不自行拍板。
 - 验收通过后更新 `plan.md` 状态，再考虑下一步。
 
 ## 6. 复盘与沉淀（每次任务结束）
 
-1. 写 `.team/runs/<date>-<slug>.md`：目标、结果、角色与轮次、返工原因、证据、关键决策、知识处理。
+1. 写 `.team/runs/<date>-<slug>.md`：按 `references/handoff.md` 的模板填 frontmatter（角色、结果、一次验收、返工轮次、知识处理、协议问题），正文写过程、判断和原因。
 2. 读本次涉及角色的 `inbox.md`，按晋升标准逐条处理：
    - 有真实证据 + 可泛化 + 可执行（触发/动作/验证）→ 晋升到 `rules.md`、`playbooks.md` 或 `cases.md`
    - 只适用于当前项目 → 写进 `.team/knowledge/`
-   - 一次性、猜测、重复 → 丢弃并注明原因
+   - 类型:protocol → 晋升到本 skill、`references/routing.md` 或 `references/handoff.md`，并 bump `version`
+   - 一次性、猜测、重复 → 丢弃，并追加一行到 `~/Projects/agents-guild/memory/rejected.md`
 3. 更新角色 `INDEX.md` 的「最近变更」。**正式文件只有协调者或 `/learn` 能写**，子 agent 只能写 `inbox.md`。
-4. 向用户报告：这次学到了什么，下次会因此怎么做得不同。
+4. 规则/角色卡/skill 变更后，按 `evals/matrix.md` 跑对应黄金任务，结果记入 `evals/results.md`。
+5. 每 10 个任务运行 `scripts/team-metrics.py <project>`，关注一次验收率、平均返工和 protocol issues 的趋势；指标本身不自动写成知识。
+6. 向用户报告：这次学到了什么，下次会因此怎么做得不同。
 
 ## 7. 退出与异常
 

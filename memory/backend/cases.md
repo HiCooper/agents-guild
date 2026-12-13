@@ -22,25 +22,18 @@
 - 来源: task:20261212-json-overflow · 2026-12-12
 
 ### C-004 SQLite LIKE 匹配 JSON 日期失败
-- 现象: `cs audit --close` 统计当天已决策数为 0，实际当天有 decided 卡
+- 现象: 统计当天已决策数为 0，实际当天有 decided 卡
 - 根因: JSON 文本里 `decided_at` 前还有 `{`/`"`，用 `"decided_at":"2026-12-12%` 这种前缀锚定 LIKE 匹配不到
 - 正确做法: 用 `json_extract(decided_json, '$.decided_at') LIKE '%2026-12-12%'`，至少用 `%date%` 两侧通配
 - 预防: JSON 列的时间/状态过滤优先 `json_extract`，不要写前缀锚定的 LIKE
 - 来源: task:20261212-v0-cli · 2026-12-12
 
-### C-005 重复 audit close
-- 现象: 第二次 `cs audit --close` 返回 `{"ok":false,"error":"audit already closed ..."}`，exit 1
-- 根因: 每天只允许一个 daily audit；已存在时 CLI 拒绝
-- 正确做法: 先 `cs audit --json` 看 `closed`/`audit`；已关闭直接展示，不重复写；错误原样报告
-- 预防: R-014
-- 来源: task:20261212-portfolio-skill · 2026-12-12
-
-### C-006 语义变更让旧测试 fixture 失效
-- 现象: demo L1 不再计入上限后，原「1 real L1 + demo L1」fixture 不再触发违规
-- 根因: 规则语义变化，fixture 仍按旧语义构造
-- 正确做法: 改 fixture 为 2 个 real L1，保留原断言意图；不要删除/弱化断言；在 handoff 说明
-- 预防: 语义变更时先找依赖旧语义的 fixture，按新语义重构数据
-- 来源: task:20261212-project-lifecycle · 2026-12-12
+### C-006 语义变更后旧 fixture 失效
+- 现象: 领域规则语义变化后，原 fixture 仍按旧语义构造，不再触发目标违规，测试静默失效
+- 根因: 断言依赖旧语义下的数据形态；规则变了，fixture 没跟着变
+- 正确做法: 按新语义重构 fixture，保留原断言意图；不要删除或弱化断言；在 handoff 说明语义变更影响
+- 预防: 语义变更时先找出依赖旧语义的 fixture，按新语义重构数据并确认断言仍然有效
+- 来源: task:20261212-project-lifecycle · 2026-12-12（项目场景见 portfolio 知识）
 
 ### C-007 BSD mktemp 后缀不替换
 - 现象: `mktemp /tmp/foo-XXXXXX.db` 生成字面 `XXXXXX` 文件名
@@ -53,7 +46,7 @@
 - 现象: 2 卡批决定第 1 张后，页面/peek 切到另一个项目，同批第 2 张消失
 - 根因: peek 每次按优先级重新规划，没有先恢复当前 active/planned 批
 - 正确做法: 先恢复 active 批（其次最新 planned）及剩余 open/deferred 卡；批 done 后才规划新批
-- 预防: R-017
+- 预防: 已下沉到 `portfolio/.team/knowledge/backend-conventions.md` PB-002
 - 来源: task:20261212-portfolio-cockpit · 2026-12-12
 
 ### C-009 macOS 没有 /bin/true
@@ -83,3 +76,7 @@
 - 正确做法: 契约明确存储 canonical 路径；测试用 `canonicalize` 后的值比较；不要把原始路径写进断言
 - 预防: 涉及路径相等时先 canonicalize 两侧
 - 来源: task:20261213-m3-real-project · 2026-12-13
+
+## 已下沉到项目知识（保留编号，勿复用）
+
+- C-005 → `portfolio/.team/knowledge/backend-conventions.md` PB-009（重复 audit close 的项目语义）

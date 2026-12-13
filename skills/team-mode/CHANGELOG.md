@@ -1,0 +1,13 @@
+# team-mode 变更记录
+
+## 1.3.0 — 2026-12-13
+
+- 复盘 frontmatter 结构化，新增 `scripts/team-metrics.py` 汇总一次验收率、返工、升级和协议问题。
+- ADR 统一到 `<project>/.team/knowledge/decisions/`，验收检查代价、回滚和复核条件。
+- inbox 新增 `protocol` 候选；协议问题按月晋升到 skill / routing / handoff 并 bump version。
+- 黄金任务增加覆盖矩阵与结果台账（`evals/matrix.md`、`evals/results.md`）。
+- 被丢弃的知识候选记录到 `memory/rejected.md`，避免重复提出。
+
+## 1.2.0
+
+- checkpoint / agent 上报协议；团队模式与 portfolio 集成。

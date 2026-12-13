@@ -41,7 +41,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 | 只在当前项目成立的业务事实/约定 | `<project>/.team/knowledge/<topic>.md`（没有 `.team/` 就先问用户是否创建） |
 | 必须/禁止的硬性行为 | `memory/<role>/rules.md` |
 | 可复用的方法/步骤 | `memory/<role>/playbooks.md` |
-| 具体事故、错误、返工 | `memory/<role>/cases.md`（必要时同时提炼规则） |
+| 具体事故、错误、返工 | 先做「占位符测试」：去掉项目名/命令/领域名词后仍成立 → `memory/<role>/cases.md`（必要时提炼规则）；不成立 → `<project>/.team/knowledge/`；可迁移部分已被规则覆盖 → 只留证据锚点 |
+| 协作协议问题（路由、分派、验收、模板） | `memory/coordinator/inbox.md`，类型写 `protocol`；按月晋升到 `skills/team-mode/` |
 | 用户的一次性偏好 | 项目知识库或任务卡，不写成通用规则 |
 
 ### 3. 质量门槛（不达标就追问，不要硬写）
@@ -118,6 +119,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 - 写入前必须先读目标文件，禁止盲写覆盖
 - 一次 `/learn` 最多产生 3 条正式条目；内容太多就拆成多次
 - 项目细节不写进角色知识库；角色知识库只收跨项目可复用的内容
+- 案例先分诊：只对当前项目成立的 API/业务语义下沉到项目知识，通用机制才写 `cases.md`
+- 丢弃候选时追加一行到 `memory/rejected.md`（格式见 `memory/README.md`）
 - 不写责备性描述，写条件与行为（「当 X 时做 Y」，而不是「某人太粗心」）
 - 没有证据支撑的推测，标 `来源: 推测待验证`，不写成 active 规则
 - 正式条目只增不删：过时标 `deprecated`，保留历史

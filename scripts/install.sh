@@ -6,6 +6,11 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+EXPECTED="$HOME/Projects/agents-guild"
+if [ "$REPO" != "$EXPECTED" ]; then
+  echo "警告：仓库不在 $EXPECTED，角色卡/skill 中的固定路径可能失效。" >&2
+  echo "      建议移到该路径，或同步修改文档中的 ~/Projects/agents-guild。" >&2
+fi
 MODE="global"
 PROJECT=""
 
@@ -57,8 +62,17 @@ fi
 link() {
   local src="$1" dest="$2"
   if [ -L "$dest" ]; then
-    ln -sfn "$src" "$dest"
-    echo "updated  $dest"
+    local current
+    current="$(readlink "$dest")"
+    case "$current" in
+      "$REPO"/*)
+        ln -sfn "$src" "$dest"
+        echo "updated  $dest"
+        ;;
+      *)
+        echo "skip: $dest 已是指向 $current 的软链（不是本仓库），未覆盖。" >&2
+        ;;
+    esac
   elif [ -e "$dest" ]; then
     echo "skip: $dest 已存在且不是软链。先确认内容并移走，再重跑。" >&2
   else

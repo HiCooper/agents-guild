@@ -19,8 +19,11 @@
 /learn 服务端 事务里不要调外部 HTTP，先落库再调用
 ```
 
-查看安装状态：`~/Projects/agents-guild/scripts/status.sh`
+查看安装状态：`~/Projects/agents-guild/scripts/status.sh`（项目级安装加 `--project <dir>`）
 卸载（只删软链）：`~/Projects/agents-guild/scripts/uninstall.sh`
+
+校验知识库结构（改完 memory/ 或 agents/ 后跑）：`./scripts/lint-memory.py`
+挂到 pre-commit：`./scripts/install-hooks.sh`
 
 ## Skills
 
@@ -68,7 +71,9 @@
 
 ```
 <project>/.team/
-├── knowledge/INDEX.md      # 项目业务知识（所有角色共享）
+├── knowledge/INDEX.md      # 项目知识索引（所有角色共享）
+│   ├── <topic>.md          # 按主题拆分：宿主 API、业务规则、测试打法
+│   └── decisions/ADR-<id>.md  # 技术取舍：背景/选项/决定/后果/回滚
 ├── tasks/<id>/
 │   ├── task.md             # 目标 / 范围 / 可验证验收
 │   ├── plan.md             # 角色 / 依赖 / 状态
@@ -149,8 +154,9 @@ inbox 候选 → active → deprecated →（保留历史，不删除）
 | 时机 | 动作 |
 |---|---|
 | 每个任务结束 | 协调者写 run 记录；处理本次角色的 inbox |
+| 每 10 个任务 | 跑 `scripts/team-metrics.py <project>`，看一次验收率、返工和协议问题趋势 |
 | 每周 / 每 10 个任务 | 合并重复规则；降级过时规则；抽查 3 条规则的验证方式是否还成立 |
-| 规则变更后 | 跑 `evals/golden-tasks.md` 对应场景 |
+| 规则变更后 | 按 `evals/matrix.md` 跑对应黄金任务，结果记入 `evals/results.md` |
 | 新增角色 | 角色卡 + `memory/<role>/` 五个文件 + 在 skill 路由表注册 + 重跑 install |
 
 维护这套东西的原则：**知识库的价值 = 被正确使用的次数 − 维护它的成本**。如果某类知识从来没被读过，删掉或降级比继续堆着更有价值。
@@ -163,12 +169,12 @@ skills/team-mode/           # 协调服务模式 skill + 路由/交付单参考
 commands/learn.md           # /learn 快捷命令
 memory/<role>/              # 六个角色的知识库
 evals/                      # 黄金任务：规则变更后的回归检查
-scripts/                    # install / uninstall / status
+scripts/                    # install / uninstall / status / lint-memory / install-hooks / team-metrics
 ```
 
 ## 扩展一个新角色
 
-1. 写 `agents/<name>.md`：frontmatter 的 `name` 与文件名一致，`tools` 不含 `Agent`（禁止子 agent 再 spawn）。
+1. 写 `agents/<name>.md`：frontmatter 的 `name` 与文件名一致，**必须显式声明 `tools` 且不含 `Agent`**（禁止子 agent 再 spawn）。
 2. 建 `memory/<name>/` 五个文件（可从现有角色复制改定位）。
 3. 在 `skills/team-mode/SKILL.md` 的角色表和 `references/routing.md` 里注册。
 4. 重跑 `scripts/install.sh`，新开会话验证。
