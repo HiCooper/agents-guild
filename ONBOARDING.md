@@ -29,7 +29,7 @@ Top MCP Servers:
 - [ ] None currently recorded — add the team's shared MCP servers here
 
 ### Skills to Know About
-- [ ] `/team-mode` — 进入协调模式：主会话担任协调者，按任务分派架构师、服务端、前端、交互设计、视觉设计子 agent
+- [ ] `/team-mode` — 进入协调模式：主会话担任协调者，按任务分派架构师、服务端、前端、交互设计、视觉设计、数据专家子 agent
 - [ ] `/learn` — 把一次纠错或经验固化到指定角色的知识库，避免同类错误再次发生
 
 ## Team Tips

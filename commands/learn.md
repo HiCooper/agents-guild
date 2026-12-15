@@ -25,8 +25,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 | 前端 / frontend | `memory/frontend/` |
 | 交互 / 交互设计 / interaction | `memory/interaction-designer/` |
 | 视觉 / 视觉设计 / visual | `memory/visual-designer/` |
+| 数据 / 数据专家 / data / data-expert | `memory/data-expert/` |
 
-多个角色都适用时，分别写入各自的 `rules.md`（最多 6 份）。角色无法确定时列出候选问用户，不要静默猜测。
+多个角色都适用时，分别写入各自的 `rules.md`（最多 7 份）。角色无法确定时列出候选问用户，不要静默猜测。
 
 ## 执行步骤
 

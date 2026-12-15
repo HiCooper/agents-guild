@@ -33,7 +33,7 @@ scripts/install.sh
 |---|---|
 | `team-mode` | 进入协调模式，按任务分派角色、冻结契约、验收与复盘 |
 
-## 六个角色
+## 七个角色
 
 | 角色 | 职责 | 不做什么 |
 |---|---|---|
@@ -43,6 +43,7 @@ scripts/install.sh
 | 前端 `frontend` | 页面、组件、状态、联调 | 不臆造接口，不硬编码样式/文案 |
 | 交互设计 `interaction-designer` | 流程、信息架构、状态矩阵、交互规则 | 不写生产代码，不发明无依据的新模式 |
 | 视觉设计 `visual-designer` | 层级、token、组件状态、可访问性 | 不写业务逻辑，不造一次性样式 |
+| 数据专家 `data-expert` | 指标口径、数据分析、数据质量、ETL/管道、报表取数、实验评估 | 不写生产库，不改业务代码，不用相关冒充因果 |
 
 角色卡在 `agents/`，每个角色的知识库在 `memory/<role>/`。
 
@@ -169,7 +170,7 @@ inbox 候选 → active → deprecated →（保留历史，不删除）
 agents/                     # 角色卡（Claude Code subagent 定义）
 skills/team-mode/           # 协调服务模式 skill + 路由/交付单参考
 commands/learn.md           # /learn 快捷命令
-memory/<role>/              # 六个角色的知识库
+memory/<role>/              # 七个角色的知识库
 evals/                      # 黄金任务：规则变更后的回归检查
 scripts/                    # install / uninstall / status / lint-memory / install-hooks / team-metrics
 ```
@@ -185,7 +186,7 @@ scripts/                    # install / uninstall / status / lint-memory / insta
 
 - 子 agent 不继承主会话上下文，所以分派 prompt 必须自包含；写不清楚就会得到泛泛的结果。
 - 知识库是「个人/团队经验」，不是绝对真理；规则过时了要敢于降级。
-- 全局安装后，六个角色也会出现在普通会话的可委派列表里；它们被描述为「通常由协调者分派」，日常仍以 `/team-mode` 为主。
+- 全局安装后，七个角色也会出现在普通会话的可委派列表里；它们被描述为「通常由协调者分派」，日常仍以 `/team-mode` 为主。
 - 仓库已公开在 GitHub（`HiCooper/agents-guild`）；知识变更通过 commit 记录，可追溯、可回滚。
 
 ## License

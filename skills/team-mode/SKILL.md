@@ -1,7 +1,7 @@
 ---
 name: team-mode
-version: 1.3.2
-description: "进入多角色协作的协调模式：主会话担任协调者，按任务需要分派架构师/服务端/前端/交互设计/视觉设计子 agent，并用任务卡、契约、交付单、证据验收、复盘和知识沉淀推进。当用户要求「进入协调模式/团队模式」「多 agent 协作」「按角色分工」「拉几个人一起做」「分派给服务端/前端/设计」或一个明显需要多角色协作的开发任务开始时使用。"
+version: 1.4.0
+description: "进入多角色协作的协调模式：主会话担任协调者，按任务需要分派架构师/服务端/前端/交互设计/视觉设计/数据专家子 agent，并用任务卡、契约、交付单、证据验收、复盘和知识沉淀推进。当用户要求「进入协调模式/团队模式」「多 agent 协作」「按角色分工」「拉几个人一起做」「分派给服务端/前端/设计/数据」或一个明显需要多角色协作的开发任务开始时使用。"
 ---
 
 # Team Mode — 协调服务模式
@@ -20,6 +20,7 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 | 前端 | `frontend` | `agents/frontend.md` | `memory/frontend/` |
 | 交互设计 | `interaction-designer` | `agents/interaction-designer.md` | `memory/interaction-designer/` |
 | 视觉设计 | `visual-designer` | `agents/visual-designer.md` | `memory/visual-designer/` |
+| 数据专家 | `data-expert` | `agents/data-expert.md` | `memory/data-expert/` |
 
 文档内路径一律相对本仓库根目录（下称 `$GUILD`）。运行时按安装位置展开，不写死克隆路径：
 
@@ -50,6 +51,7 @@ GUILD="$(cd "$(dirname "$(dirname "$(readlink .claude/agents/coordinator.md 2>/d
 | 页面、组件、状态、前端联调 | 前端 | 视觉/契约 → 前端 |
 | 模块边界、选型、跨端契约、非功能 | 架构师 | 架构 → 各实现角色 |
 | 跨前后端，或契约有歧义 | 架构师 | 架构定契约 → 服务端 ∥ 前端 |
+| 指标口径、数据分析、数据质量、取数 SQL、报表/看板数据、实验评估 | 数据专家 | 架构（数据契约）→ 数据专家；看板展示再交前端 |
 | 纯配置、文案、小修 | 协调者 | 必要时单角色 |
 
 规则：
