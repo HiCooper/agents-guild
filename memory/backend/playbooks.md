@@ -38,6 +38,24 @@
 - 验证: port 0 测试；`Host: evil.example` 403；缺 token 403
 - 来源: task:20261212-portfolio-cockpit · 2026-12-12
 
+### P-012 pnpm 12 的构建脚本批准
+- 适用: pnpm 12 新项目安装依赖时出现 `ERR_PNPM_IGNORED_BUILDS`，或 esbuild 等需要 postinstall 的依赖没有执行
+- 步骤:
+  1. 确认被忽略的脚本确实来自需要的依赖（如 esbuild）
+  2. 用 `pnpm approve-builds <pkg> --yes`，或把 `allowBuilds` 写进 `pnpm-workspace.yaml`（pnpm 12 不读 package.json 的 `pnpm` 字段）
+  3. 提交 `pnpm-workspace.yaml`，用 `pnpm install --frozen-lockfile` 复核
+- 验证: 新环境安装不再报忽略构建脚本，build/test 可复现
+- 来源: task:20261216-quote-you-di · 2026-12-16
+
+### P-013 唯一键幂等写入用原子 INSERT
+- 适用: 候补邮箱、订阅等「重复提交应幂等」的唯一键写入
+- 步骤:
+  1. 先校验并规范化唯一键（如 trim + lowercase）
+  2. 用 `INSERT OR IGNORE` 等单语句写入，让数据库 UNIQUE 约束兜底
+  3. 用 `.changes > 0` 区分 201 新建与 200 已存在，不再先 SELECT 后 INSERT
+- 验证: 首次 201、同键大小写/空格变体 200、重启后重复仍 200、表里只有一行
+- 来源: task:20261216-quote-you-di · 2026-12-16
+
 ## 已下沉到项目知识（保留编号，勿复用）
 
 - P-001 → `sublime-formatters/.team/knowledge/testing-playbook.md` SF-001（Sublime 插件无 GUI 单测）

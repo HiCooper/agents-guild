@@ -72,6 +72,14 @@
 - 反例: 轮询 interval 被反复清理重建，网络请求风暴
 - 验证: 观察 30s 内请求次数稳定；组件不反复 mount/unmount
 
+### R-013 GET 即计数的页面对 effect 去重
+- 状态: active
+- 来源: task:20261216-quote-you-di · 2026-12-16
+- 触发: React StrictMode 下页面在 effect 里 GET 一个每次读取都会改变状态的接口（如 viewCount +1），或依赖变化会重复发起同一 GET
+- 规则: 用 ref 记录 `slug#attempt` 类请求键，同键直接 return；cleanup 不取消首个请求（否则第一次结果丢失），重试时换 attempt 键
+- 反例: StrictMode 双 effect 连续 GET 两次，公开页查看数 +2
+- 验证: StrictMode 单测断言 fetch 恰好 1 次；重试仍可再次发起
+
 ## 已下沉到项目知识（保留编号，勿复用）
 
 宿主 API 细节不是跨项目能力，已迁出到对应项目的 `.team/knowledge/`：
