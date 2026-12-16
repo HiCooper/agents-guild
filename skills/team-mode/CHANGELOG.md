@@ -1,5 +1,11 @@
 # team-mode 变更记录
 
+## 1.5.0 — 2026-12-16
+
+- 适配 DSH：分派改用 `subagent` / `subagent_fork` 的 `name` + 自包含 prompt（角色卡路径）；不再以 `subagent_type` 为前提，Claude Code 用法保留为兼容分支。
+- 新增 DSH「智能体团队协作」接入：工具清单出现 `team_task_*` 时用共享任务板管理任务、依赖、认领与验收退回（含 reassign 直接进 in_progress、reopen 清 owner、blocked 前 release 的状态语义）；未开启时继续用 `.team/` 文件。
+- 角色根路径解析补充 `~/.agents/skills/team-mode`（DSH）优先，保留 `.claude/agents` 回退。
+
 ## 1.4.0 — 2026-12-15
 
 - 新增 `data-expert`（数据专家）角色：角色卡、`memory/data-expert/` 知识库（6 条种子规则 + 3 条种子打法）。

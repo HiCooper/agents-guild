@@ -1,7 +1,7 @@
 ---
 name: team-mode
-version: 1.4.0
-description: "进入多角色协作的协调模式：主会话担任协调者，按任务需要分派架构师/服务端/前端/交互设计/视觉设计/数据专家子 agent，并用任务卡、契约、交付单、证据验收、复盘和知识沉淀推进。当用户要求「进入协调模式/团队模式」「多 agent 协作」「按角色分工」「拉几个人一起做」「分派给服务端/前端/设计/数据」或一个明显需要多角色协作的开发任务开始时使用。"
+version: 1.5.0
+description: "进入多角色协作的协调模式：主会话担任协调者，按任务需要分派架构师/服务端/前端/交互设计/视觉设计/数据专家子 agent，并用任务卡、契约、交付单、证据验收、复盘和知识沉淀推进。DSH 下用 subagent 的 name + prompt 角色卡分派，并兼容「智能体团队协作」共享任务板。当用户要求「进入协调模式/团队模式」「多 agent 协作」「按角色分工」「拉几个人一起做」「分派给服务端/前端/设计/数据」或一个明显需要多角色协作的开发任务开始时使用。"
 ---
 
 # Team Mode — 协调服务模式
@@ -12,7 +12,7 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 
 ## 0. 角色与路径
 
-| 角色 | subagent_type | 角色卡 | 角色知识库 |
+| 角色 | 分派名 | 角色卡 | 角色知识库 |
 |---|---|---|---|
 | 协调者 | `coordinator` | `agents/coordinator.md` | `memory/coordinator/` |
 | 架构师 | `architect` | `agents/architect.md` | `memory/architect/` |
@@ -22,16 +22,19 @@ description: "进入多角色协作的协调模式：主会话担任协调者，
 | 视觉设计 | `visual-designer` | `agents/visual-designer.md` | `memory/visual-designer/` |
 | 数据专家 | `data-expert` | `agents/data-expert.md` | `memory/data-expert/` |
 
+「分派名」在 DSH 中用作 `subagent` / `subagent_fork` 的 `name`（只用于寻址）；在 Claude Code 中用作 `subagent_type`。**DSH 没有 `subagent_type`**，角色身份由 prompt 中的角色卡路径与「你是…」声明决定。
+`coordinator` 仅供主会话自己的角色定位，不召唤；其余分派名用于子 agent。
+
 文档内路径一律相对本仓库根目录（下称 `$GUILD`）。运行时按安装位置展开，不写死克隆路径：
 
 ```bash
-# 优选项目级安装 .claude/agents，其次全局 ~/.claude/agents（角色卡是软链，取其二层上级）
-GUILD="$(cd "$(dirname "$(dirname "$(readlink .claude/agents/coordinator.md 2>/dev/null || readlink ~/.claude/agents/coordinator.md)")")" && pwd -P)"
+# DSH 从 ~/.agents/skills/team-mode 加载；Claude Code 从 .claude/agents 加载
+GUILD="$(cd "$(dirname "$(dirname "$(readlink .agents/skills/team-mode 2>/dev/null || readlink ~/.agents/skills/team-mode 2>/dev/null || readlink .claude/agents/coordinator.md 2>/dev/null || readlink ~/.claude/agents/coordinator.md)")")" && pwd -P)"
 ```
 
 分派模板里的 `$GUILD` 在发 prompt 前替换成真实绝对路径。
 
-若某个 `subagent_type` 在当前会话不可用（未重启或未安装），改用 `general-purpose`，并在 prompt 里给出角色卡路径，要求它先完整阅读角色卡再开工。不要因此假装角色已就位。
+角色是否就位由 prompt 决定，不依赖已安装的 agent preset。DSH 中若 `subagent` / `subagent_fork` 工具不可用，就不能分派：明确告知用户，只做协调者自己能做的部分，不假装角色已就位。
 
 ## 1. 启动序列
 
@@ -40,6 +43,7 @@ GUILD="$(cd "$(dirname "$(dirname "$(readlink .claude/agents/coordinator.md 2>/d
 3. 用 4 行向用户复述：**目标 / 不在范围 / 验收 / 主要风险**。
 4. 只问阻塞性问题，最多 3 个；用户说「你定」就按显式假设推进，并把假设写进任务卡。
 5. 需要新任务工作区时才创建 `.team/`，不要提前铺空目录。
+6. 在 DSH 中看当前工具清单有没有 `team_task_create` 等工具：有就是本 Session 已开启「智能体团队协作」，按 4.2 用共享任务板；没有就跳过 4.2（普通 `subagent` 可用，不影响本 skill）。`/team-mode` skill 本身不会打开这个开关；需要时提示用户在根会话的「模型与推理等级 → 智能体团队协作」打开。
 
 ## 2. 角色路由（默认最小化）
 
@@ -81,7 +85,23 @@ GUILD="$(cd "$(dirname "$(dirname "$(readlink .claude/agents/coordinator.md 2>/d
 
 分派前四项检查：验收可判定、契约已冻结、写入范围明确、知识路径存在。缺一项先补齐，不要带着模糊分派。
 
-用 Agent 工具，`subagent_type` 用角色名。prompt 必须**自包含**（子 agent 看不到本会话上下文）：
+### 4.1 DSH 分派
+
+DSH 用 `subagent`（默认，全新上下文）或 `subagent_fork`（需要继承本会话已完成轮次时）。`name` 用上表分派名（小写字母、数字、连字符，以字母开头，≤32 字符，同一创建者下唯一），用于 `list_agents` / `send_message` 寻址，**它不是角色类型，也不会加载角色卡**。`description` 写 3–5 词的任务说明；`prompt` 必须自包含并声明角色；`subagent` 的 `provider` / `model` / `reasoning_effort` 默认省略，继承当前路由（`subagent_fork` 没有这些参数）。
+
+Claude Code 等其他运行器仍可用 `subagent_type` = 分派名；DSH 没有这个参数，不要传。
+
+### 4.2 DSH 共享任务板（仅当根 Session 已开启「智能体团队协作」）
+
+当前工具清单里有 `team_task_create` / `team_task_get` / `team_task_list` / `team_task_update` 才用本节；没有就跳过，继续用普通 subagent 和 `.team/` 文件，不要调用不存在的工具。
+
+- 每个要分派的可执行角色任务，用 `team_task_create` 建共享任务：`subject` 短标题，`description` 写目标、验收与任务卡/契约路径，`blocked_by` 填前置任务 id，`write_scopes` 只填工作区相对路径（不改文件就省略或 `[]`；不能写绝对路径或 `..`）。默认让子 agent 自己认领，把返回的 `task_id` 写进 prompt。
+- 子 agent 按 DSH 注入的 `team:policy` 开工前先 `team_task_get` 取最新状态与 revision：`pending` 且依赖就绪才 `team_task_update(action: "claim")`；已是 `in_progress` 且 owner 是自己就直接开工（通常是根刚 `reassign` 给它，**不要重复 claim**）；被依赖阻塞就不要 claim，返回 blocked。
+- 根可 `reassign` 给自己或任意可达后代；`reassign` 会直接把任务置为 `in_progress` 并写 owner，所以被 reassign 的成员不要再 claim。任务就绪不会唤醒 agent，要让它行动用 `send_message`。
+- 完成时才 `team_task_update(action: "complete")`；做不下去时，若任务在自己名下且为 `in_progress`，先用最新 revision `release` 回 `pending`，再返回 blocked。
+- 共享任务板是运行期视图，不替代 `.team/tasks/<id>/task.md`、`plan.md` 与交付单；共享任务 `completed` 不等于验收通过。验收不通过时 Lead 用最新 revision `reopen`（会清空 owner 并回到 `pending`），再让原角色重新 claim（或 Lead 重新 `reassign` 后直接开工）。
+
+prompt 必须**自包含**（子 agent 看不到本会话上下文）：
 
 ```text
 你是「<角色中文名>」。开工前完整阅读并遵守角色卡：
@@ -94,6 +114,10 @@ $GUILD/agents/<role>.md
 - 项目知识：<项目绝对路径>/.team/knowledge/INDEX.md（存在才读）；INDEX 指向的细分文件按任务按需打开
 
 只允许修改：<路径清单>。禁止修改：<路径清单>。
+
+共享任务（没有分配就删掉本段）：
+- task_id: <team_task_create 返回的 id>。开工前先 team_task_get 取最新状态与 revision：pending 且依赖就绪才 team_task_update(action="claim")；已是 in_progress 且 owner 是你则直接开工，不要再 claim；被依赖阻塞就返回 blocked。
+- 完成后用最新 revision team_task_update(action="complete")；做不下去就 release（若任务在你名下）并返回 blocked。被 Lead reopen 后任务回到 pending（owner 清空），重新 claim 再做。
 
 交付：
 1. 按角色卡模板写交付单到 <项目绝对路径>/.team/tasks/<id>/handoffs/<role>.md
@@ -131,7 +155,7 @@ $GUILD/agents/<role>.md
 ## 7. 退出与异常
 
 - 用户说「退出协调模式」→ 停止分派，恢复正常模式。
-- 子 agent 不可用或失败 → 按第 0 节降级；仍不可用则明确告知，不虚报完成。
+- DSH 中 `subagent` / `subagent_fork` 不可用或子 agent 启动失败 → 明确告知用户，只做协调者自己能做的部分，不虚报分派或完成；能用同一角色继续时按第 5 节退回重试。
 - 需求歧义会改变架构或验收 → 停下来问，不自行脑补。
 - 上下文/时间不足 → 交付阶段性结果 + 未完成清单，明确标注 partial。
 
